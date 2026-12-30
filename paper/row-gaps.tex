@@ -40,7 +40,7 @@
 \title[Every gap brings a new pole]{Every gap brings a new pole:\\ why polyominoes counted by row gaps\\ have no D-finite generating function}
 \author{Seth Marshall}
 \dedicatory{\normalfont\small\href{mailto:carouselpie@gmail.com}{\texttt{carouselpie@gmail.com}}}
-\date{December 30, 2026}
+\date{December 30, 2026 (version 2)}
 \subjclass[2020]{Primary 05B50; Secondary 05A15, 05A16}
 \keywords{polyominoes, Polyomino Combinatorics, row-convex, generating functions, D-finite, lattice animals, formal proof}
 
@@ -169,7 +169,7 @@ Cut-and-shift fits this description. A shape and its shifted copy are locally eq
 
 Our strategy for Theorem~\ref{thm:notdf} follows Bousquet-M\'elou and Rechnitzer. In \cite{BMR02} (see \cite[Theorem 15]{Rech2}) it is shown that the poles of the coefficients of a D-finite series have only finitely many accumulation points. Rechnitzer \cite{Rech1,Rech2,Rech3} used this to prove that the generating functions of self-avoiding polygons and of directed bond animals, counted by horizontal and vertical bonds, are not D-finite. This confirmed predictions of Guttmann and Enting \cite{GuttmannEnting,Guttmann}. Rechnitzer's proofs delete and duplicate identical neighbouring columns within one part of a polygon, and the number of bonds in such a column gives the possible denominators. Cut-and-shift is a relative of that idea. It differs in that it works with inequalities between end points instead of columns, it applies to any family of shapes that can be described in this way, and it gives the leading coefficient at the new pole directly. The rational generating functions themselves belong to the well-developed theory of integer points in polyhedra; see Brion \cite{Brion} and Stanley \cite[Ch.~4]{Stanley}.
 
-Several authors have gone beyond convexity in other ways. Enting, Guttmann, Richmond and Wormald \cite{EGRW} count polygons that are almost convex, with the perimeter as the size. Fereti\'c and Guttmann \cite{FG1,FG2} allow columns with a gap but restrict its size. We do not restrict the size of a gap; we fix how many there are. Scarrica \cite{Scarrica} gives another derivation of the row-convex generating function and describes the difficulty of extending that approach to rows with gaps.
+Several authors have gone beyond convexity in other ways. Enting, Guttmann, Richmond and Wormald \cite{EGRW} count polygons that are almost convex, with the perimeter as the size. Fereti\'c and Guttmann \cite{FG1,FG2} allow columns with a gap but restrict its size. We do not restrict the size of a gap; we fix how many there are. At the other extreme, Barequet, Keren, Madras, Peters and Rivkin \cite{BKMPR} study \emph{totally concave} polyominoes, in which every row and every column has a gap. Barequet, Madras and Peters \cite{BMP} require at least $t$ gaps in every row and column, and prove that for each $t$ this class has the same growth constant as all polyominoes. If instead the total number of row gaps is fixed, the growth constant is only $\lambda\approx3.2056$, by Theorem~\ref{thm:fixed}. Scarrica \cite{Scarrica} gives another derivation of the row-convex generating function and describes the difficulty of extending that approach to rows with gaps.
 
 \subsection{How to read this paper}
 
@@ -786,6 +786,8 @@ The gap grammar can be carried out by a computer with exact integers. For two an
 \input{appendix-formulas}
 
 \begin{thebibliography}{99}
+\bibitem{BKMPR} G.~Barequet, N.~Keren, N.~Madras, J.~Peters and A.~Rivkin, On totally-concave polyominoes, in \emph{Proceedings of the 36th Canadian Conference on Computational Geometry}, St.~Catharines, 2024, 17--24.
+\bibitem{BMP} G.~Barequet, N.~Madras and J.~Peters, On $t$-fold totally-concave polyominoes, in \emph{Proceedings of the 37th Canadian Conference on Computational Geometry}, Toronto, 2025, 92--98.
 \bibitem{BRS} G.~Barequet, G.~Rote and M.~Shalah, $\lambda>4$: An improved lower bound on the growth constant of polyominoes, \emph{Communications of the ACM} \textbf{59} (2016), no.~7, 88--95.
 \bibitem{BMR02} M.~Bousquet-M\'elou and A.~Rechnitzer, Lattice animals and heaps of dimers, \emph{Discrete Mathematics} \textbf{258} (2002), 235--274.
 \bibitem{Brion} M.~Brion, Points entiers dans les poly\`edres convexes, \emph{Annales scientifiques de l'\'Ecole Normale Sup\'erieure} (4) \textbf{21} (1988), 653--663.
