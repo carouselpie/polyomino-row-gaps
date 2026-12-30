@@ -722,7 +722,7 @@ In the language of Section~\ref{sec:pc}, the method works wherever a family of s
 
 \section{What has been checked by computer}\label{sec:lean}
 
-The main results have been formalized in Lean~4 \cite{Lean4} with the library Mathlib \cite{Mathlib}. The formal proof has about $9000$ lines, contains no unproved assumptions (no \texttt{sorry}), and uses only the three standard axioms of Lean. It is distributed with this paper. Table~\ref{tab:lean} lists the main statements. In all of them, a polyomino is defined as a non-empty finite set of cells of $\Z\times\Z$ that is connected through shared edges, counted up to translation, and the number of gaps is the number of bars minus the number of rows.
+The main results have been formalized in Lean~4 \cite{Lean4} with the library Mathlib \cite{Mathlib}. The formal proof has about $9000$ lines, contains no unproved assumptions (no \texttt{sorry}), and uses only the three standard axioms of Lean. The proof and the programs are at \url{https://github.com/carouselpie/polyomino-row-gaps}. Table~\ref{tab:lean} lists the main statements. In all of them, a polyomino is defined as a non-empty finite set of cells of $\Z\times\Z$ that is connected through shared edges, counted up to translation, and the number of gaps is the number of bars minus the number of rows.
 
 \begin{table}[ht]
 \centering\small
