@@ -66,3 +66,8 @@ This computes the exact formula for 1, 2 or 3 gaps and compares it with the coun
 ## Use of AI
 
 The framework, the guiding ideas and the direction of the research are the author's. Claude, a large language model made by Anthropic, worked out the theorems and proofs, wrote the Lean proofs and programs, and drafted the paper. The paper has a section with the details.
+
+## Licence
+
+- The Lean proofs and the programs: Apache License 2.0, see [`LICENSE`](LICENSE).
+- The paper (everything in `paper/`) and the notes in `notes/`: [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0).
