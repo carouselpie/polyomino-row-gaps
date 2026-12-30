@@ -1,0 +1,814 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,mathtools,booktabs,microtype,enumitem,caption}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing,patterns,arrows.meta,calc}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{cellblue}{HTML}{8DB4D9}
+\definecolor{cellorange}{HTML}{F2B36B}
+\definecolor{cellgreen}{HTML}{93C9A1}
+\definecolor{cellpurple}{HTML}{B9A3D0}
+\definecolor{cellgrey}{HTML}{D5D9DE}
+\definecolor{hot}{HTML}{B5361C}
+\captionsetup{font=small,labelfont=bf}
+\setlist[enumerate]{leftmargin=2.2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\sh}[1]{\mathrm{sh}_{#1}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\plain}[1]{\smallskip\noindent\textit{In plain words.} #1\smallskip}
+% \bars{colour}{y}{x0/x1,...}: bars from column x0 to column x1 in row y
+\newcommand{\bars}[3]{\foreach \a/\b in {#3} {\foreach \i in {\a,...,\b}
+  {\filldraw[fill=#1,draw=navy,line width=0.45pt] (\i,#2) rectangle ++(1,1);}}}
+\newcommand{\gap}[3]{\draw[hot,line width=1pt,{Bar[width=4pt]}-{Bar[width=4pt]}] (#2+0.12,#1+0.5) -- (#3+0.88,#1+0.5);}
+
+\title[Every gap brings a new pole]{Every gap brings a new pole:\\ why polyominoes counted by row gaps\\ have no D-finite generating function}
+\author{Seth Marshall}
+\dedicatory{\normalfont\small\href{mailto:carouselpie@gmail.com}{\texttt{carouselpie@gmail.com}}}
+\date{December 30, 2026}
+\subjclass[2020]{Primary 05B50; Secondary 05A15, 05A16}
+\keywords{polyominoes, Polyomino Combinatorics, row-convex, generating functions, D-finite, lattice animals, formal proof}
+
+\begin{document}
+
+\begin{abstract}
+We prove that no D-finite formula, and so no rational or algebraic one, can count polyominoes by their cells and their row gaps. A row of a polyomino may split into several separate bars, and a row with $b$ bars has $b-1$ gaps. For each fixed number $k$ of gaps there is an exact formula: the generating function $L_k(x)$ is rational, and the number of polyominoes with $n$ cells grows like $c_k\,n^k\lambda^n$, where $\lambda\approx3.2056$ is the growth constant of row-convex polyominoes. But every $k$ brings something new. We show that $L_k$ has a pole of order exactly three at every primitive $(k+1)$-st root of unity, where no $L_j$ with $j<k$ has a pole, and we compute its exact strength. The two-variable generating function $\sum_kL_k(x)y^k$ therefore has too many singularities to satisfy any linear differential equation in $y$ with polynomial coefficients. The proofs rest on two tools that may be useful elsewhere: a \emph{gap grammar}, which cuts a polyomino into simple stacks and finitely many kinds of core, and a \emph{cut-and-shift} method, which reads the poles of a generating function, and their strength, from the ways a shape can be pulled apart. The rationality of $L_k$, the new poles and the impossibility result have been checked in the proof assistant Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A \emph{polyomino} is a shape made of unit squares joined edge to edge. Two polyominoes are the same if one is a translate of the other; rotations and reflections count as different. Nobody knows a formula for the number of polyominoes with $n$ cells. The number is known to grow like a constant to the power $n$. The constant is proved to be above $4$ \cite{BRS} and is estimated as $4.0625696$ \cite{Jensen}.
+
+One way to make progress is to restrict the shapes. If every row is a single unbroken bar, the polyomino is \emph{row-convex}. These were counted by Temperley in 1956 \cite{Temperley}, and studied later by Klarner \cite{Klarner65,Klarner67}, Hickerson \cite{Hickerson} and others. Their number grows like $3.2056^n$.
+
+This paper asks what happens between the two. We allow rows to break, but we count the breaks. The answer has two sides. For every fixed number of breaks the problem can be solved exactly. But the solutions cannot be combined: we prove that no formula from the large class of D-finite functions covers all of them at once.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.42]
+\begin{scope}
+\bars{cellblue}{2}{1/3}\bars{cellblue}{1}{0/2}\bars{cellblue}{0}{2/5}
+\node at (3,-1.1) {$k=0$ (row-convex)};
+\end{scope}
+\begin{scope}[xshift=9.5cm]
+\bars{cellblue}{1}{0/0,2/2}\bars{cellblue}{0}{0/2}\gap{1}{1}{1}
+\bars{cellblue}{1}{5/7}\bars{cellblue}{0}{5/5,7/7}\gap{0}{6}{6}
+\node at (4,-1.1) {$k=1$};
+\end{scope}
+\begin{scope}[xshift=20.5cm]
+\bars{cellblue}{2}{0/6}\bars{cellblue}{1}{0/0,3/3,6/6}\bars{cellblue}{0}{0/3,5/6}
+\gap{1}{1}{2}\gap{1}{4}{5}\gap{0}{4}{4}
+\node at (3.5,-1.1) {$k=3$};
+\end{scope}
+\end{tikzpicture}
+\caption{Gaps, marked in red. A gap is the whole space between two neighbouring bars of a row, whatever its width. The two U-shapes in the middle are the only polyominoes with five cells and one gap.}
+\label{fig:gaps}
+\end{figure}
+
+\begin{definition}
+A \emph{bar} is a maximal run of consecutive cells in one row. The number of \emph{gaps} of a polyomino is the number of its bars minus the number of its rows. We write $L_k(x)=\sum_n \ell_{k,n}\,x^n$, where $\ell_{k,n}$ is the number of polyominoes with $n$ cells and $k$ gaps.
+\end{definition}
+
+So $L_0$ counts the row-convex polyominoes, and adding up all the $L_k$ gives all polyominoes. Table~\ref{tab:counts} shows the first values. Throughout, put
+\[
+D(x)=1-5x+7x^2-4x^3 .
+\]
+The polynomial $D$ has one real root $\rho\approx 0.311957$ and two complex roots of absolute value about $0.895$. We write $\lambda=1/\rho\approx 3.205569$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{r*{12}{r}}
+\toprule
+$n$ & 1&2&3&4&5&6&7&8&9&10&11&12\\
+\midrule
+$k=0$&1&2&6&19&61&196&629&2017&6466&20727&66441&212980\\
+$k=1$&&&&&2&20&128&659&2988&12505&49626&189840\\
+$k=2$&&&&&&&3&49&452&3094&17597&88390\\
+$k=3$&&&&&&&&&4&120&1590&14204\\
+$k=4$&&&&&&&&&&&14&447\\
+\midrule
+all&1&2&6&19&63&216&760&2725&9910&36446&135268&505861\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Polyominoes with $n$ cells and $k$ gaps. The first row is sequence A001169 and the last is A001168 in \cite{OEIS}. We did not find the rows $k=1,2,3$ there in December 2026.}
+\label{tab:counts}
+\end{table}
+
+\subsection{Results}
+
+\begin{theorem}[Each number of gaps on its own]\label{thm:fixed}
+Let $k\ge 0$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $L_k(x)$ is a rational function. For some $e\ge 0$, the product $D(x)^{k+1}\prod_{m=1}^{k+1}(1-x^m)^{e}\,L_k(x)$ is a polynomial.
+\item $L_k$ has a pole of order exactly $k+1$ at $\rho$. Hence there is a constant $c_k>0$ with
+\[
+\ell_{k,n}=c_k\,n^k\lambda^n\Bigl(1+O\bigl(\tfrac1n\bigr)\Bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
+Each new gap multiplies the count by about one more factor of $n$, but the base $\lambda$ never changes. The next theorem says that something else does change with every $k$.
+
+\begin{theorem}[A new pole for every number of gaps]\label{thm:pole}
+Let $k\ge 1$ and let $\zeta$ be a primitive $(k+1)$-st root of unity. Then $L_k$ has a pole of order exactly $3$ at $\zeta$, and no $L_j$ with $j<k$ has a pole at $\zeta$. More precisely, put $T(x)=x(1-x)^3/D(x)$ and
+\[
+\sigma_j=\frac1{|1-\zeta^j|^2}\quad(1\le j\le k),
+\]
+and define $R_0=1$, $R_1=3\sigma_1^2$ and $R_j=3\sigma_j^2R_{j-1}+\zeta^{-3}\sigma_{j-1}\sigma_jR_{j-2}$ for $2\le j\le k$. Then
+\begin{equation}\label{eq:strength}
+\lim_{x\to\zeta}\,(1-x^{k+1})^3L_k(x)=2\,T(\zeta)^2\,\zeta^{-1}\sigma_1^{\,k}\,R_k\neq 0 .
+\end{equation}
+\end{theorem}
+
+A power series in $y$ is \emph{D-finite} if it satisfies a linear differential equation with polynomial coefficients; Section~\ref{sec:dfinite} gives the precise definition for two variables. Rational and algebraic series are D-finite \cite{Stanley80,Lipshitz}, so the class is large, and many solved counting problems lead to a member of it.
+
+\begin{theorem}[No D-finite formula can exist]\label{thm:notdf}
+The generating function $G(x,y)=\sum_{k\ge0}L_k(x)\,y^k$ of polyominoes by cells and gaps is not D-finite. It is not even D-finite in $y$ alone, with coefficients that are polynomials in $x$ and $y$.
+\end{theorem}
+
+This is an impossibility result. It does not say that a D-finite formula has not been found yet, or that a better method might find one. It says that there is none. The numbers $\ell_{k,n}$ determine $G$ completely, so the theorem is about the function itself and not about one way of writing it down. (It does not exclude formulas of a kind that is not D-finite.) The reason is visible in Figure~\ref{fig:poles}: each new gap forces new poles that no smaller number of gaps has, and a D-finite series has no room for them all.
+
+\begin{figure}[ht]
+\centering
+\input{fig-poles}
+\caption{The poles of $L_k$ for $k=1,\dots,6$. The blue dot is $\rho$, which sets the growth rate and never moves. (The two complex roots of $D$ are not drawn.) Grey dots mark the roots of unity that Theorem~\ref{thm:fixed} allows and that were already allowed for a smaller $k$. The red ones are new, and by Theorem~\ref{thm:pole} every one of them really is a pole. A D-finite series cannot keep producing new poles in this way.}
+\label{fig:poles}
+\end{figure}
+
+\subsection{The two tools}
+
+The \emph{gap grammar} (Section~\ref{sec:grammar}) cuts a polyomino along its unbroken rows. What remains is a finite list of small cores, joined by stacks of single bars that can be summed exactly. It reduces ``all polyominoes with $k$ gaps'' to finitely many finite problems.
+
+The \emph{cut-and-shift} method (Section~\ref{sec:cutshift}) deals with the cores. A core is described by the end points of its bars. We look for ways to split the end points into a part that stands still and a part that moves one column to the right. If such a move adds $d$ cells, it can be repeated for ever, and it contributes a factor $1/(1-x^d)$. This has two uses. It proves that the generating function is rational and says which denominators can occur. It also gives the exact strength of the most important pole, because after enough shifts have been divided out, only one shape is left. The method needs very little about polyominoes. Section~\ref{sec:elsewhere} states what is needed to use it for other problems.
+
+\subsection{The point of view: Polyomino Combinatorics}\label{sec:pc}
+
+This project grew out of what the author calls \emph{Polyomino Combinatorics}: the study of shapes made of unit squares, and of what happens when these shapes are moved, cut, combined and compared. Shapes are treated as mathematical objects in their own right, and they are turned into numbers only at the end. One of its basic notions is a \emph{local equality} $A\sim B$. It says that two shapes may be exchanged within a given system, provided that the difference in their numbers of cells is recorded.
+
+Cut-and-shift fits this description. A shape and its shifted copy are locally equal, and the recorded difference $d$ is exactly what produces the factor $1/(1-x^d)$. The definitions and proofs below are self-contained and can be read without this background.
+
+\subsection{Related work}
+
+Our strategy for Theorem~\ref{thm:notdf} follows Bousquet-M\'elou and Rechnitzer. In \cite{BMR02} (see \cite[Theorem 15]{Rech2}) it is shown that the poles of the coefficients of a D-finite series have only finitely many accumulation points. Rechnitzer \cite{Rech1,Rech2,Rech3} used this to prove that the generating functions of self-avoiding polygons and of directed bond animals, counted by horizontal and vertical bonds, are not D-finite. This confirmed predictions of Guttmann and Enting \cite{GuttmannEnting,Guttmann}. Rechnitzer's proofs delete and duplicate identical neighbouring columns within one part of a polygon, and the number of bonds in such a column gives the possible denominators. Cut-and-shift is a relative of that idea. It differs in that it works with inequalities between end points instead of columns, it applies to any family of shapes that can be described in this way, and it gives the leading coefficient at the new pole directly. The rational generating functions themselves belong to the well-developed theory of integer points in polyhedra; see Brion \cite{Brion} and Stanley \cite[Ch.~4]{Stanley}.
+
+Several authors have gone beyond convexity in other ways. Enting, Guttmann, Richmond and Wormald \cite{EGRW} count polygons that are almost convex, with the perimeter as the size. Fereti\'c and Guttmann \cite{FG1,FG2} allow columns with a gap but restrict its size. We do not restrict the size of a gap; we fix how many there are. Scarrica \cite{Scarrica} gives another derivation of the row-convex generating function and describes the difficulty of extending that approach to rows with gaps.
+
+\subsection{How to read this paper}
+
+The pictures and the paragraphs marked \emph{In plain words} are meant to be enough for a first reading. Section~\ref{sec:onegap} works out the case of one gap completely, and no later section depends on its calculation. A list of what has and has not been checked by computer is in Section~\ref{sec:lean}.
+
+\section{Bars, contacts and stacks}\label{sec:stacks}
+
+Two bars in neighbouring rows \emph{touch} if they share a column. We call this a \emph{contact}.
+
+\begin{lemma}\label{lem:cross}
+In a polyomino, every two consecutive rows contain bars that touch.
+\end{lemma}
+\begin{proof}
+A path of cells changes its row one step at a time, and it can step from row $r$ to row $r+1$ only through two cells in the same column. The two bars that contain them touch.
+\end{proof}
+
+\begin{remark}[The bridge rule]\label{rem:bridge}
+An early observation in this project was that a gap must be bridged from above or from below, and a gap that is bridged from both sides traps a hole. In general,
+\[
+\#\text{contacts}=(\#\text{rows}-1)+\#\text{gaps}+\#\text{holes}.
+\]
+This is Euler's formula for the graph whose vertices are the bars and whose edges are the contacts. A \emph{hole} is a bounded region of empty cells, where empty cells that meet only at a corner are considered to be joined. With the stricter convention that they are not joined, the rule already fails for some shapes with $7$ cells. The rule is not used in the proofs below.
+\end{remark}
+
+A \emph{stack} is a polyomino in which every row is a single bar. Let $F_c(x)$ be the generating function of the stacks whose last row has exactly $c$ cells. If that row is removed, either nothing is left or a stack remains whose last row has some length $b$. Two bars of lengths $b$ and $c$ can touch in $b+c-1$ ways, so
+\begin{equation}\label{eq:F}
+F_c=x^c\Bigl(1+\sum_{b\ge1}(b+c-1)F_b\Bigr).
+\end{equation}
+
+\begin{lemma}[Temperley]\label{lem:stack}
+We have $F_c=x^c(\delta+Tc)$, where
+\[
+T=\frac{x(1-x)^3}{D},\qquad \delta=\frac{(1-x)^2(1-3x+x^2)}{D}.
+\]
+In particular $L_0=\sum_cF_c=T$.
+\end{lemma}
+\begin{proof}
+Put $T=\sum_bF_b$ and $U=\sum_b bF_b$. Then \eqref{eq:F} says $F_c=x^c\bigl((1+U-T)+Tc\bigr)$. Summing this over $c$, and summing it again after multiplying by $c$, gives two linear equations for $T$ and $U$:
+\[
+T=\frac{x}{1-x}(1+U-T)+\frac{x}{(1-x)^2}T,\qquad
+U=\frac{x}{(1-x)^2}(1+U-T)+\frac{x(1+x)}{(1-x)^3}T .
+\]
+Their only solution is $T=x(1-x)^3/D$ and $U=x(1-2x+2x^2)/D$, and $1+U-T=\delta$.
+\end{proof}
+
+We also need stacks with both ends prescribed. For $a,c\ge1$ let $\Psi_{a,c}(x)$ count the stacks with at least two rows whose first row has $a$ cells and whose last row has $c$ cells, \emph{without counting the cells of these two rows}.
+
+\begin{lemma}[A stack only passes on two lengths]\label{lem:interface}
+There are $K_{00},K_{10},K_{01},K_{11}$, which do not depend on $a$ and $c$, with
+\[
+\Psi_{a,c}=K_{00}+K_{10}\,a+K_{01}\,c+K_{11}\,ac .
+\]
+They are
+\[
+K_{00}=\frac{-(1-x)(1-4x+2x^2-x^3)}{D},\quad
+K_{10}=K_{01}=\delta,\quad
+K_{11}=T .
+\]
+\end{lemma}
+\begin{proof}
+Either the stack has exactly two rows, or there is a row of some length $b$ just above the last. So
+\[
+\Psi_{a,c}=(a+c-1)+\sum_{b\ge1}x^b\,\Psi_{a,b}\,(b+c-1).
+\]
+Since $b\ge1$, this determines the coefficients of the power series $\Psi_{a,c}$ one after the other, so there is only one solution. Inserting the stated formula and using $\sum_b x^b=\frac{x}{1-x}$, $\sum_b bx^b=\frac{x}{(1-x)^2}$ and $\sum_b b^2x^b=\frac{x(1+x)}{(1-x)^3}$ shows that it is a solution.
+\end{proof}
+
+\plain{However tall a stack is, the rest of the shape notices only the lengths of its two end bars, and only to first order. All stacks together cost one factor $1/D$. This is where the growth rate $3.2056$ comes from.}
+
+\section{A worked example: one gap}\label{sec:onegap}
+
+A polyomino with one gap has exactly one row with two bars. Let them have lengths $a$ and $b$, with a gap of width $g$ between them. The rows above form a stack or are missing, and so do the rows below.
+
+Let the neighbouring bar on one side have length $c$. It touches the left bar in $a+c-1$ positions, the right bar in $b+c-1$ positions, and both of them in $\max(c-g-1,0)$ positions. So the possible stacks on one side have the generating function
+\[
+B=H_g:=\sum_cF_c\max(c-g-1,0)\qquad\text{if they touch both bars,}
+\]
+\[
+A=1+(a+b-2)\,T+2U-H_g\qquad\text{if they touch at least one bar or are missing,}
+\]
+with $U$ as in the proof of Lemma~\ref{lem:stack}. The shape is connected exactly when each side is of the second kind and at least one side touches both bars. That gives $A^2-(A-B)^2=2AB-B^2$. Therefore
+\[
+L_1=\sum_{a,b,g\ge1}x^{a+b}\Bigl(2H_g\bigl(1+(a+b-2)T+2U\bigr)-3H_g^2\Bigr).
+\]
+By Lemma~\ref{lem:stack}, $H_g=x^g(P+Qg)$ for two rational functions $P$ and $Q$, so all the sums are geometric. The result is
+\begin{equation}\label{eq:L1}
+L_1(x)=\frac{x^5\,(2+3x^3-4x^4+x^5+2x^6-7x^7+4x^8+x^9)}{(1-x^2)^3\,D(x)^2}.
+\end{equation}
+Theorem~\ref{thm:pole} can be seen here directly. The new pole is at $\zeta=-1$, the primitive second root of unity, and it has order $3$. Formula \eqref{eq:strength} predicts its strength. We have $\sigma_1=\frac14$, $R_1=\frac3{16}$ and $T(-1)=-\frac8{17}$, so the limit should be $2\cdot\frac{64}{289}\cdot(-1)\cdot\frac14\cdot\frac3{16}=-\frac{6}{289}$. From \eqref{eq:L1} we get $-\frac{6}{17^2}$, since the bracket equals $6$ at $x=-1$.
+
+\section{Tool 1: the gap grammar}\label{sec:grammar}
+
+Now let $k\ge1$ and take any polyomino with $k$ gaps. A row with at least two bars is called \emph{gapped}. There are at most $k$ gapped rows.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.36]
+\bars{cellblue}{12}{3/5}\bars{cellblue}{11}{2/4}
+\bars{cellpurple}{10}{1/6}
+\bars{cellorange}{9}{1/2,5/6}
+\bars{cellpurple}{8}{2/4}
+\bars{cellblue}{7}{3/5}
+\bars{cellpurple}{6}{4/9}
+\bars{cellorange}{5}{4/4,6/7,9/9}
+\bars{cellpurple}{4}{5/7}
+\bars{cellblue}{3}{6/8}\bars{cellblue}{2}{7/9}
+\draw[decorate,decoration={brace,amplitude=4pt}] (10.6,13) -- (10.6,10.05) node[midway,right=6pt]{end stack};
+\draw[decorate,decoration={brace,amplitude=4pt}] (10.6,8.95) -- (10.6,6.05) node[midway,right=6pt]{middle stack};
+\draw[decorate,decoration={brace,amplitude=4pt}] (10.6,4.95) -- (10.6,2) node[midway,right=6pt]{end stack};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0.2,10.95) -- (0.2,8.05) node[midway,left=6pt]{segment $(1,2,1)$};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0.2,6.95) -- (0.2,4.05) node[midway,left=6pt]{segment $(1,3,1)$};
+\end{tikzpicture}
+\caption{The gap grammar for a polyomino with three gaps. Blue rows belong to stacks and orange rows are gapped. Purple rows are shared by a stack and a segment.}
+\label{fig:grammar}
+\end{figure}
+
+\begin{enumerate}
+\item The rows above the first gapped row, if there are any, form an \emph{end stack}. The same holds for the rows below the last one.
+\item Between two consecutive gapped rows there may be no single-bar row, one, or at least two. If there are at least two, they form a \emph{middle stack}.
+\item Cut the polyomino at all these stacks. Let each piece between them keep the nearest row of each stack it touches. These pieces are the \emph{segments}. The rows that belong to a stack and to a segment are \emph{shared}.
+\end{enumerate}
+
+The \emph{shape} of a segment is the list $b=(b_1,\dots,b_R)$ of the numbers of bars in its rows, from top to bottom. By construction,
+\begin{equation}\label{eq:nc}
+\text{no two consecutive entries of } b \text{ are equal to } 1.
+\end{equation}
+The \emph{type} of the polyomino records the shapes of its segments, in order, and which end stacks are present. For given $k$ there are only finitely many types.
+
+\begin{lemma}\label{lem:glue}
+A set of cells of a given type is connected if and only if each of its stacks and segments is connected.
+\end{lemma}
+\begin{proof}
+Each piece consists of consecutive rows, and each end of it is either an end of the whole set or a row with a single bar. Suppose the whole set is connected, and take a path between two cells of one piece. If the path leaves the piece, it leaves through an end row and comes back through the same end row, since it changes its row one step at a time. That row is a single bar, so we can walk along the bar instead. Hence the piece is connected. Conversely, if all pieces are connected, so is their union, since consecutive pieces share a row.
+\end{proof}
+
+For a segment $\omega$ let $|\omega|$ be its number of cells, and let $\ell_{\mathrm t}(\omega)$ and $\ell_{\mathrm b}(\omega)$ be the numbers of cells in its top and bottom row. For $i,j\in\{0,1\}$ define the \emph{moments}
+\[
+M_b^{(i,j)}(x)=\sum_{\omega}x^{|\omega|}\,\ell_{\mathrm t}(\omega)^i\,\ell_{\mathrm b}(\omega)^j ,
+\]
+where $\omega$ runs over all segments of shape $b$, up to horizontal translation.
+
+\begin{proposition}[Gap grammar]\label{prop:grammar}
+Fix a type with segments of shapes $b^{(0)},\dots,b^{(q)}$ and with $N$ stacks. The generating function of the polyominoes of this type is a finite sum of products
+\[
+\Bigl(\text{one coefficient }\delta,\,T\text{ or }K_{ij}\text{ for each of the }N\text{ stacks}\Bigr)\cdot\prod_{i=0}^{q}M_{b^{(i)}}^{(e_i,f_i)}(x),\qquad e_i,f_i\in\{0,1\}.
+\]
+Moreover $N\le k+1$. Equality holds exactly if there are $k$ gapped rows with one gap each, separated by $k-1$ middle stacks, and both end stacks are present.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:glue}, cutting and gluing are inverse to each other: given connected stacks and segments whose shared rows have equal lengths, there is exactly one way to glue them. We count the cells of the shared rows with the segments. Then an end stack attached to a row of length $c$ has the weight $F_c/x^c=\delta+Tc$, and a middle stack between rows of lengths $a$ and $c$ has the weight $\Psi_{a,c}$. So the generating function is
+\[
+\sum_{\omega_0,\dots,\omega_q}x^{|\omega_0|+\dots+|\omega_q|}\,
+\bigl(\delta+T\ell_{\mathrm t}(\omega_0)\bigr)
+\prod_{i=1}^{q}\Psi_{\ell_{\mathrm b}(\omega_{i-1}),\,\ell_{\mathrm t}(\omega_i)}\,
+\bigl(\delta+T\ell_{\mathrm b}(\omega_q)\bigr),
+\]
+where the first or last bracket is replaced by $1$ if that end stack is missing. Each length occurs in only one factor, and there only to first order. If we multiply out, using Lemma~\ref{lem:interface}, the sum over the segments splits into the stated products of moments.
+
+If there are $h$ gapped rows, then $h\le k$ and there are at most $h-1$ middle stacks and two end stacks, so $N\le h+1\le k+1$. The case of equality is clear from this.
+\end{proof}
+
+\plain{A polyomino with $k$ gaps is a chain of at most $k+1$ stacks with small cores between them. The stacks are completely understood. It remains to understand the cores.}
+
+\section{Tool 2: cut and shift}\label{sec:cutshift}
+
+\subsection{The idea}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.44]
+\begin{scope}
+\bars{cellblue}{2}{0/3}\bars{cellblue}{1}{0/0,3/3}\bars{cellblue}{0}{0/3}
+\draw[hot,dashed,line width=1pt] (2,-0.5) -- (2,3.5);
+\node at (2,-1.2) {$10$ cells};
+\end{scope}
+\draw[-{Stealth},line width=0.9pt] (4.9,1.5) -- (6.5,1.5);
+\begin{scope}[xshift=7.4cm]
+\bars{cellblue}{2}{0/1,3/4}\bars{cellgreen}{2}{2/2}\bars{cellblue}{1}{0/0,4/4}\bars{cellblue}{0}{0/1,3/4}\bars{cellgreen}{0}{2/2}
+\node at (2.5,-1.2) {$12$ cells};
+\end{scope}
+\draw[-{Stealth},line width=0.9pt] (13.3,1.5) -- (14.9,1.5);
+\begin{scope}[xshift=15.8cm]
+\bars{cellblue}{2}{0/1,4/5}\bars{cellgreen}{2}{2/3}\bars{cellblue}{1}{0/0,5/5}\bars{cellblue}{0}{0/1,4/5}\bars{cellgreen}{0}{2/3}
+\node at (3,-1.2) {$14$ cells};
+\end{scope}
+\draw[-{Stealth},line width=0.9pt] (22.7,1.5) -- (24.3,1.5);
+\node at (25.4,1.5) {$\cdots$};
+\end{tikzpicture}
+\caption{Cut and shift. Everything to the right of the cut moves one column over, and the two bars that cross the cut grow by one cell each. The whole family has the generating function $x^{10}+x^{12}+x^{14}+\cdots=x^{10}/(1-x^2)$.}
+\label{fig:shift}
+\end{figure}
+
+Figure~\ref{fig:shift} shows the whole idea. A move that can be repeated for ever and adds $d$ cells each time gives a factor $1/(1-x^d)$. Two questions remain. Which moves are possible, and what is left after all of them have been taken into account?
+
+\subsection{The general statement}
+
+The statement is not about polyominoes. Let $V$ be a finite set of \emph{coordinates}, and let $\mathcal C$ be a finite set of inequalities of the form
+\[
+v_i+c\le v_j\qquad(i,j\in V,\ i\ne j,\ c\in\Z)
+\]
+for a point $v\in\Z^V$. Let $\Gamma$ be the graph on $V$ that joins $i$ and $j$ whenever some inequality compares them. We assume that $\Gamma$ is connected. Points that differ by moving all coordinates together are considered equal. To pick one from each class, fix a coordinate $o\in V$ and put $\Lambda=\{v\in\Z^V:v_o=0\}$. Let $P\subset\Lambda$ be the set of solutions of $\mathcal C$.
+
+Let $s$ be a \emph{size}: a function $s(v)=s_0+\sum_i\alpha_iv_i$ with integer coefficients and $\sum_i\alpha_i=0$. We assume that $s$ is bounded below on $P$ and takes each value only finitely often there.
+
+\begin{definition}
+A \emph{cut} is a set $M\subset V$, neither empty nor all of $V$, such that
+\begin{itemize}
+\item $M$ and $V\setminus M$ are both connected in $\Gamma$, and
+\item no inequality $v_i+c\le v_j$ in $\mathcal C$ has $i\in M$ and $j\notin M$.
+\end{itemize}
+The \emph{shift} $\sh M$ moves the coordinates in $M$ one step to the right, relative to the others. The \emph{record} of the cut is $d_M=\sum_{i\in M}\alpha_i$, the amount by which the shift changes the size.
+\end{definition}
+
+(In $\Lambda$, if $o\in M$, we move the coordinates outside $M$ one step to the left instead. This is the same thing up to a translation.) By the second condition, a shift never violates an inequality. So if $P$ is not empty, the shift can be repeated for ever inside $P$, and by our assumption on $s$ every record is at least $1$.
+
+For a function $\varphi$ on $\Lambda$ put $(\Delta_M\varphi)(v)=\varphi(v)-\varphi(v-\sh M)$. Then
+\begin{equation}\label{eq:delta}
+\sum_v(\Delta_M\varphi)(v)\,x^{s(v)}=(1-x^{d_M})\sum_v\varphi(v)\,x^{s(v)}
+\end{equation}
+whenever the sums make sense. We say that a cut $M$ is \emph{open by $G$} at $v$ if $v_j-v_i\ge G$ for every inequality $v_i+c\le v_j$ in $\mathcal C$ with $i\notin M$ and $j\in M$.
+
+\begin{theorem}[Cut and shift]\label{thm:cutshift}
+Let $p$ be a polynomial function on $\Lambda$ of degree at most $r$. Then
+\[
+\prod_M(1-x^{d_M})^{r+1}\cdot\sum_{v\in P}p(v)\,x^{s(v)}
+\]
+is a polynomial in $x$ and $x^{-1}$. The product is over all cuts $M$.
+\end{theorem}
+
+\begin{proof}
+If $P$ is empty there is nothing to show. Otherwise let $\varphi=p\cdot\one_P$, where $\one_P(v)$ is $1$ on $P$ and $0$ elsewhere, and let $\Phi$ be the function obtained from $\varphi$ by applying each $\Delta_M$ exactly $r+1$ times. By \eqref{eq:delta} the displayed product equals $\sum_v\Phi(v)x^{s(v)}$. We show that $\Phi(v)=0$ whenever $v$ is far from the origin.
+
+The value $\Phi(v)$ depends only on the values $\varphi(w)$ with $|w_i-v_i|\le t$ for all $i$, where $t$ is the total number of shifts used. Let $c^*$ be the largest $|c|$ in $\mathcal C$, and choose $G>c^*+2t$. Suppose some $|v_i|$ is at least $|V|\,G$. Since $v_o=0$, there must be a jump: if we sort the coordinates of $v$ by size, two consecutive values differ by at least $G$. Let $A$ be the set of coordinates below the jump and $B$ the set of those above it.
+
+\emph{Case 1: some inequality $v_i+c\le v_j$ in $\mathcal C$ has $i\in B$ and $j\in A$.} It is violated by so much that it is also violated at every $w$ above. So $\varphi$ vanishes at all these points, and $\Phi(v)=0$.
+
+\emph{Case 2: there is no such inequality.} Then every inequality between $A$ and $B$ has the form $v_i+c\le v_j$ with $i\in A$ and $j\in B$, and it holds at every $w$ above, with room to spare. The sets $A$ and $B$ may fall into several connected components of $\Gamma$. The graph whose vertices are these components, joined when $\Gamma$ has an edge between them, is connected. So it has a vertex $K$ whose removal leaves it connected, for example a leaf of a spanning tree. If $K\subset B$ put $M=K$, and if $K\subset A$ put $M=V\setminus K$. Then $M$ is a cut, and every inequality between $M$ and its complement is one of those between $A$ and $B$. Hence at all points $w$ in question, moving along $\sh M$ does not change whether $w$ lies in $P$. There $\varphi$ is a polynomial of degree at most $r$ in the direction of $\sh M$, or it is $0$. Applying $\Delta_M$ to it $r+1$ times gives $0$, and so $\Phi(v)=0$.
+\end{proof}
+
+\plain{If a shape is very large, then somewhere it is pulled far apart. At that place we can shift it back and forth without breaking a rule, so the difference between neighbours is zero. Only shapes that are nowhere pulled apart survive, and there are finitely many of them.}
+
+The proof shows a little more, and this is what will give the strength of a pole.
+
+\begin{lemma}[Only one cut matters]\label{lem:one}
+Let $M_0$ be a cut, and let $\zeta\in\C$, $\zeta\ne0$, satisfy $\zeta^{d_M}\ne1$ for every cut $M\ne M_0$. Let $\varphi$ be a finite linear combination of translates of functions $p\cdot\one_P$ with polynomials $p$. Suppose there is a $G_0$ such that $\varphi(v)=0$ whenever $M_0$ is open by $G_0$ at $v$. Then the rational function $\sum_v\varphi(v)x^{s(v)}$ has no pole at $\zeta$.
+\end{lemma}
+\begin{proof}
+Apply only the operators $\Delta_M$ with $M\ne M_0$, each one often enough, and repeat the proof of Theorem~\ref{thm:cutshift} with a larger $G$. If the cut found in Case~2 is $M_0$, then $M_0$ is open by at least $G_0$ at all the points $w$, so $\varphi$ vanishes there by assumption. Otherwise the argument is unchanged. So $\prod_{M\ne M_0}(1-x^{d_M})^{e}\sum_v\varphi(v)x^{s(v)}$ is a polynomial in $x$ and $x^{-1}$ for some $e$, and the product does not vanish at $\zeta$.
+\end{proof}
+
+\subsection{Segments as systems of inequalities}\label{sec:segments}
+
+Fix a shape $b$ with $g=\sum_r(b_r-1)$ gaps. We describe a segment by the first column $s_B$ and the last column $e_B$ of each bar $B$, so that the number of coordinates is twice the number of bars. The conditions are
+\begin{equation}\label{eq:bars}
+s_B\le e_B,\qquad e_B+2\le s_{B'}\ \text{ if } B' \text{ is the next bar to the right of } B \text{ in the same row.}
+\end{equation}
+Two bars $B$ and $C$ in neighbouring rows touch if and only if
+\begin{equation}\label{eq:touch}
+s_B\le e_C\quad\text{and}\quad s_C\le e_B .
+\end{equation}
+The size is $\sum_B(e_B-s_B+1)$.
+
+Being connected is not an inequality, but inclusion and exclusion turns it into a sum of systems of inequalities. For a set $E$ of pairs of bars in neighbouring rows, let $f(E)=1$ if the graph with the edges $E$ connects all the bars, and $f(E)=0$ otherwise. Put $c_E=\sum_{E'\subseteq E}(-1)^{|E\setminus E'|}f(E')$. Then
+\begin{equation}\label{eq:incl}
+f(\text{set of all contacts})=\sum_{E}c_E\cdot[\,\text{all pairs in }E\text{ touch}\,].
+\end{equation}
+If $E$ does not connect all the bars, then neither does any subset, and $c_E=0$. So we only need sets $E$ that connect all the bars. For these, let $P_E$ be the set of solutions of \eqref{eq:bars} and of \eqref{eq:touch} for all pairs in $E$. The graph $\Gamma$ is then connected. A segment of size $n$ has bars of at most $n$ cells, and consecutive bars along $E$ touch, so there are finitely many solutions of each size. All the assumptions of the general theorem hold, and
+\begin{equation}\label{eq:moments}
+M_b^{(i,j)}=\sum_Ec_E\sum_{v\in P_E}\ell_{\mathrm t}(v)^i\,\ell_{\mathrm b}(v)^j\,x^{s(v)} .
+\end{equation}
+
+In a cut of $P_E$, the coordinates in $M$ \emph{move} and the others \emph{stand still}. By \eqref{eq:bars}, a bar can stand still, move, or have a standing first column and a moving last column. In the last case we say that it is \emph{stretched}. It cannot be the other way round, because the inequality $s_B\le e_B$ would point from the moving to the standing part. So the record of a cut is
+\[
+d_M=\text{the number of stretched bars.}
+\]
+
+\begin{lemma}[The record bound]\label{lem:record}
+Suppose that $E$ connects all the bars. Every cut $M$ of $P_E$ satisfies $d_M\le g+1$. If $g\ge1$, if $b$ satisfies \eqref{eq:nc}, and if $d_M=g+1$, then
+\[
+b=(1,t_1,1,t_2,1,\dots,t_\kappa,1)\qquad\text{with all } t_i\in\{2,3\},
+\]
+and $M$ is the following \emph{main cut}: every single bar and the middle bar of every row with three bars is stretched, everything to the left of these stands still, and everything to the right of them moves.
+\end{lemma}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.40]
+\newcommand{\still}[2]{\filldraw[fill=cellblue,draw=navy,line width=0.45pt] (#1,#2) rectangle ++(1,1);}
+\newcommand{\movin}[2]{\filldraw[fill=cellorange,draw=navy,line width=0.45pt] (#1,#2) rectangle ++(1,1);}
+\begin{scope}
+\foreach \y in {4,2,0} {\bars{cellgrey}{\y}{1/7}\still{0}{\y}\movin{8}{\y}}
+\still{0}{3}\movin{8}{3}
+\still{0}{1}\still{2}{1}\bars{cellgrey}{1}{3/5}\movin{6}{1}\movin{8}{1}
+\draw[hot,dashed,line width=1pt] (4.5,-0.5) -- (4.5,5.5);
+\node at (4.5,-1.3) {$36$ cells};
+\end{scope}
+\draw[-{Stealth},line width=0.9pt] (10,2.5) -- (12,2.5);
+\begin{scope}[xshift=13cm]
+\foreach \y in {4,2,0} {\bars{cellgrey}{\y}{1/8}\still{0}{\y}\movin{9}{\y}\filldraw[fill=cellgreen,draw=navy,line width=0.45pt] (4,\y) rectangle ++(1,1);}
+\still{0}{3}\movin{9}{3}
+\still{0}{1}\still{2}{1}\bars{cellgrey}{1}{3/6}\movin{7}{1}\movin{9}{1}
+\filldraw[fill=cellgreen,draw=navy,line width=0.45pt] (4,1) rectangle ++(1,1);
+\node at (5,-1.3) {$40$ cells};
+\node[anchor=west] at (10.6,4.5) {$1$};\node[anchor=west] at (10.6,3.5) {$t_1=2$};\node[anchor=west] at (10.6,2.5) {$1$};
+\node[anchor=west] at (10.6,1.5) {$t_2=3$};\node[anchor=west] at (10.6,0.5) {$1$};
+\end{scope}
+\end{tikzpicture}
+\caption{The main cut of the alternating shape $(1,2,1,3,1)$, which has $k=3$ gaps. Blue ends stand still and orange ends move. Four bars are stretched, so the record is $4=k+1$. No shape with three gaps has a cut with a larger record.}
+\label{fig:main}
+\end{figure}
+
+We call these the \emph{alternating shapes}. Here $\kappa$ is the number of gapped rows, and $\sum_i(t_i-1)=g$.
+
+\begin{proof}
+By \eqref{eq:bars}, each row consists, from left to right, of $p$ bars that stand still, then at most one stretched bar, then $q$ bars that move. Write $u\in\{0,1\}$ for the number of stretched bars in the row. The row has $p+q+u-1$ gaps.
+
+Inequalities compare only coordinates in the same row or in neighbouring rows, and both parts of the cut are connected. So the rows that contain a standing coordinate form an interval, and so do the rows that contain a moving one. Let $I$ be the interval of rows that contain both. It is not empty. Otherwise some pair $B,C$ in $E$ would have $B$ standing still and $C$ moving, and the inequality $s_C\le e_B$ would point from the moving to the standing part. Clearly every stretched bar lies in a row of $I$.
+
+\emph{Neighbouring rows in $I$.} Let $r$ and $r+1$ both be in $I$. The standing part is connected and meets both rows, so it contains both sides of some inequality $s_B\le e_C$ from a contact between the two rows. Since $e_C$ stands still, so does $s_C$, and thus $C$ is a standing bar. So at least one of the two rows has $p\ge1$. In the same way, some inequality $s_B\le e_C$ has both sides in the moving part. Then $s_B$ moves, so $B$ is a moving bar, and at least one of the two rows has $q\ge1$.
+
+\emph{Counting.} For a row in $I$ let its \emph{excess} be the number of its gaps minus the number of its stretched bars, that is, $p+q-1$. The excess is $-1$ exactly for rows with $p=q=0$, which consist of a single stretched bar. We call them \emph{Z-rows}. By the previous paragraph, a neighbour in $I$ of a Z-row has $p\ge1$ and $q\ge1$, so its excess is at least $1$. Hence between two consecutive Z-rows there is a row with excess at least $1$, and no other row has negative excess. The total excess over $I$ is therefore at least $-1$. Rows outside $I$ have no stretched bars. So $g-d_M\ge-1$.
+
+\emph{Equality.} Let $g-d_M=-1$. Then there is a Z-row, the excess between two consecutive Z-rows adds up to exactly $1$, and rows outside $I$ have no gaps. If at least two rows lay between two consecutive Z-rows, the first and the last of them would both have excess at least $1$. So there is exactly one row between them, with $p=q=1$, and it has $2$ or $3$ bars. No row of $I$ lies before the first or after the last Z-row, since the one next to that Z-row would have excess at least $1$. Finally, a row outside $I$ next to $I$ would be a single bar next to a single bar, which \eqref{eq:nc} forbids. So $I$ is everything, the shape is alternating, and $M$ is the main cut. There are at least two Z-rows because $g\ge1$.
+\end{proof}
+
+\begin{corollary}\label{cor:moments}
+Let $b$ be the shape of a segment with $g$ gaps. Then $\prod_{m=1}^{g+1}(1-x^m)^{e}\,M_b^{(i,j)}(x)$ is a polynomial for some $e$. If $g\ge1$, $b$ satisfies \eqref{eq:nc} and $b$ is not alternating, then no primitive $(g+1)$-st root of unity is a pole of $M_b^{(i,j)}$.
+\end{corollary}
+\begin{proof}
+By \eqref{eq:moments} the moment is a finite sum of series as in Theorem~\ref{thm:cutshift}, with a weight of degree at most $2$. By Lemma~\ref{lem:record} all records lie between $1$ and $g+1$, and $g+1$ occurs only for alternating shapes. A primitive $(g+1)$-st root of unity is not a zero of $1-x^m$ with $1\le m\le g$. The product is a polynomial, not only a Laurent polynomial, because the moment is a power series.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:fixed}}
+
+For $k=0$ we have $L_0=T=x(1-x)^3/D$, and everything follows from the partial fractions below. Let $k\ge1$.
+
+\emph{Part \textup{(a)}.} By Proposition~\ref{prop:grammar}, $L_k$ is a finite sum of products of at most $k+1$ stack coefficients, each of them a polynomial divided by $D$, and of moments of segments with at most $k$ gaps. Now use Corollary~\ref{cor:moments}.
+
+\emph{Part \textup{(b)}.} The moments have no pole in $|x|<1$, and at $x=\rho$ they are sums of non-negative terms. The factor $1/D$ has a simple pole at $\rho$, and since $D(0)=1$ and $\rho$ is the smallest positive root, $\lim_{x\to\rho}(1-x/\rho)/D(x)$ is positive. The numerators of $\delta$, $T$, $K_{10}=K_{01}$, $K_{11}$ and $K_{00}$ are all positive at $\rho$. For $T$ and $K_{11}$ this is clear. For $\delta$ it holds because $1-3\rho+\rho^2\approx0.161$, and for $K_{00}$ because $1-4\rho+2\rho^2-\rho^3\approx-0.084$. So in the sum of Proposition~\ref{prop:grammar} every product with $N$ stacks contributes a non-negative amount to $\lim_{x\to\rho}(1-x/\rho)^{k+1}L_k(x)$. The contribution is $0$ if $N\le k$, and it is positive if $N=k+1$ and the moments are positive. The type with $k$ segments of shape $(1,2,1)$ has $N=k+1$, and segments of this shape exist, for example a bar of three cells above and below two single cells with a gap of width one. So the pole at $\rho$ has order exactly $k+1$, and the limit is positive.
+
+All other poles of $L_k$ are further from the origin: the other two roots of $D$ have absolute value about $0.895$ and the roots of unity have absolute value $1$. Partial fractions now give the asymptotic formula. \qed
+
+\section{Proof of Theorem~\ref{thm:pole}}\label{sec:pole}
+
+Fix $k\ge1$, put $m=k+1$, and let $\zeta$ be a primitive $m$-th root of unity.
+
+\subsection{Only alternating shapes matter}
+
+\begin{lemma}\label{lem:D}
+$D(\zeta)\ne0$ whenever $|\zeta|=1$.
+\end{lemma}
+\begin{proof}
+Let $D^*(x)=x^3-5x^2+7x-4$. If $D(\zeta)=0$ and $|\zeta|=1$, then taking complex conjugates and multiplying by $\zeta^3$ gives $D^*(\zeta)=0$. But
+\[
+(10+32x-11x^2)\,D(x)-(6+15x+44x^2)\,D^*(x)=34
+\]
+is an identity, so $D$ and $D^*$ have no common root.
+\end{proof}
+
+By Theorem~\ref{thm:fixed}(a) and Lemma~\ref{lem:D}, for $j<k$ the only roots of unity that can be poles of $L_j$ have order at most $j+1<m$. This proves the statement about $L_j$.
+
+Now consider the products in Proposition~\ref{prop:grammar} for $L_k$. The stack coefficients have no pole at $\zeta$. By Corollary~\ref{cor:moments}, a moment has no pole at $\zeta$ unless its segment contains all $k$ gaps and has an alternating shape. In that case there is only one segment. Since an alternating shape begins and ends with a single bar, both end stacks are present, and the contribution of the shape $b$ is
+\begin{equation}\label{eq:both}
+\sum_\omega x^{|\omega|}(\delta+T\ell_{\mathrm t})(\delta+T\ell_{\mathrm b})
+=\delta^2M_b^{(0,0)}+\delta T\bigl(M_b^{(1,0)}+M_b^{(0,1)}\bigr)+T^2M_b^{(1,1)} .
+\end{equation}
+
+\subsection{Reducing to a count without weights}
+
+Let $b=(1,t_1,1,\dots,t_\kappa,1)$ be alternating with $k$ gaps, let $E$ be a set of pairs that connects all the bars, and let $M_0$ be the main cut.
+
+The part of $M_0$ that stands still must be connected. Inside that part, the first column of a single bar can be linked to a neighbouring gapped row only by its contact with the leftmost bar of that row, since all other bars there have a moving last column. The same holds on the right. So $M_0$ is a cut of $P_E$ only if $E$ contains all the \emph{outer contacts}, which are the contacts of single bars with the leftmost and rightmost bars of the neighbouring rows. If one of them is missing, all records are smaller than $m$ and $P_E$ contributes no pole at $\zeta$. From now on let $E$ contain them all. By Lemma~\ref{lem:record} every cut other than $M_0$ has a record between $1$ and $m-1$, so Lemma~\ref{lem:one} applies at $\zeta$.
+
+Write $S_E[p]=\sum_{v\in P_E}p(v)x^{s(v)}$. The main cut stretches the top row and the bottom row, so its shift adds $1$ to both $\ell_{\mathrm t}$ and $\ell_{\mathrm b}$. Where $M_0$ is open wide, $\one_P$ does not change along this shift. There
+\[
+\Delta_{M_0}^2(\ell_{\mathrm t}\cdot\one_P)=\Delta_{M_0}^2(\ell_{\mathrm b}\cdot\one_P)=0,\qquad
+\Delta_{M_0}^2(\ell_{\mathrm t}\ell_{\mathrm b}\cdot\one_P)=2\cdot\one_P .
+\]
+By Lemma~\ref{lem:one}, none of the functions
+\[
+(1-x^m)\,S_E[1],\quad (1-x^m)^2S_E[\ell_{\mathrm t}],\quad (1-x^m)^2S_E[\ell_{\mathrm b}],\quad (1-x^m)^2S_E[\ell_{\mathrm t}\ell_{\mathrm b}]-2S_E[1]
+\]
+has a pole at $\zeta$. After multiplying \eqref{eq:both} by $(1-x^m)^3$, only the last term survives, and
+\begin{equation}\label{eq:two}
+\lim_{x\to\zeta}(1-x^m)^3S_E[\ell_{\mathrm t}\ell_{\mathrm b}]=2\lim_{x\to\zeta}(1-x^m)S_E[1].
+\end{equation}
+
+\subsection{One shape is left}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.85,every node/.style={font=\small},
+ pt/.style={circle,draw=navy,fill=cellblue,inner sep=1.6pt},mv/.style={circle,draw=navy,fill=cellorange,inner sep=1.6pt}]
+\foreach \y/\n in {4/0,2/1,0/2} {\node[pt,label=left:{$s_{\n}$}] (s\n) at (0,\y) {};\node[mv,label=right:{$e_{\n}$}] (e\n) at (9,\y) {};
+  \draw[cellgrey,line width=2.6pt] (s\n) -- (e\n);}
+\node[pt,label=above:{$z_1$}] (b1) at (1.6,3) {};\node[pt,label=left:{$a_1$}] (a1) at (0.6,3) {};
+\node[mv,label=above:{$z_1'$}] (b1r) at (7.4,3) {};\node[mv,label=right:{$a_1'$}] (a1r) at (8.4,3) {};
+\node[pt,label=above:{$z_2$}] (b2) at (1.6,1) {};\node[pt,label=left:{$a_2$}] (a2) at (0.6,1) {};\node[pt,label=above:{$w_2$}] (c2) at (3,1) {};
+\node[mv,label=above:{$z_2'$}] (b2r) at (7.4,1) {};\node[mv,label=right:{$a_2'$}] (a2r) at (8.4,1) {};\node[mv,label=above:{$w_2'$}] (c2r) at (6,1) {};
+\draw[cellgrey,line width=2.6pt] (c2) -- (c2r);
+\begin{scope}[navy,line width=0.9pt]
+\draw (s0)--(b1)--(s1)--(b2)--(s2);\draw (a1)--(b1);\draw (a2)--(b2)--(c2);
+\draw (e0)--(b1r)--(e1)--(b2r)--(e2);\draw (a1r)--(b1r);\draw (a2r)--(b2r)--(c2r);
+\end{scope}
+\draw[hot,dashed,line width=1pt] (4.5,-0.4) -- (4.5,4.4);
+\end{tikzpicture}
+\caption{The end points of the shape $(1,2,1,3,1)$. When the main cut is wide open, the only inequalities that matter are the dark lines. They form one tree on the left and one on the right. The grey lines are the stretched bars.}
+\label{fig:tree}
+\end{figure}
+
+Name the end points as in Figure~\ref{fig:tree}. The single bars are $[s_i,e_i]$ for $0\le i\le\kappa$. In the $i$-th gapped row the leftmost bar is $[a_i,z_i]$, the rightmost bar is $[z_i',a_i']$, and the middle bar, if $t_i=3$, is $[w_i,w_i']$. Inside the standing part, the inequalities are
+\begin{equation}\label{eq:tree}
+a_i\le z_i,\qquad s_{i-1}\le z_i,\qquad s_i\le z_i,\qquad z_i+2\le w_i .
+\end{equation}
+In the graph $\Gamma$ they form a tree. The moving part is its mirror image. Give each edge of the two trees its \emph{slack}, the amount by which the inequality could still be tightened: for example $z_i-a_i$, or $w_i-z_i-2$. The slacks $y=(y_1,\dots,y_h)\in\Z^h$ of the $h$ edges, together with the width $\tau=e_0-s_0$, are coordinates on $\Lambda$, because in a tree every difference of coordinates is a sum along a path. All remaining inequalities compare a standing coordinate with a moving one. So for fixed $y$ and large $\tau$, the point $(y,\tau)$ lies in $P_E$ if and only if $y\ge0$.
+
+\begin{proposition}\label{prop:single}
+Let $\eta_i$ be the change of size if the $i$-th slack grows by one and all other slacks and $\tau$ stay the same, and let $n_0$ be the size at $y=0$, $\tau=0$. If $\zeta^{\eta_i}\ne1$ for all $i$, then
+\[
+\lim_{x\to\zeta}(1-x^m)\,S_E[1]=\zeta^{n_0}\prod_{i=1}^{h}\frac1{1-\zeta^{\eta_i}} .
+\]
+\end{proposition}
+\begin{proof}
+In the new coordinates the size is $n_0+\sum_i\eta_iy_i+m\tau$. Let $\Delta_i$ be the difference operator for the $i$-th slack, and let $\Phi=\Delta_1\cdots\Delta_h\Delta_{M_0}\one_{P_E}$. As in \eqref{eq:delta},
+\[
+\sum_v\Phi(v)x^{s(v)}=\prod_i(1-x^{\eta_i})\cdot(1-x^m)\,S_E[1].
+\]
+Where $M_0$ is wide open, $\Delta_{M_0}\one_{P_E}=0$ and hence $\Phi=0$. By Lemma~\ref{lem:one} the left side has no pole at $\zeta$. We have to show that its value there is $\zeta^{n_0}$.
+
+Let $\Omega$ be the result of applying to $\Phi$ all the operators $\Delta_M$ with $M\ne M_0$, each often enough. It has finite support by the proof of Lemma~\ref{lem:one}. We evaluate $\sum_v\Omega(v)\zeta^{s(v)}$. Since $\zeta^m=1$, the number $\zeta^{s(v)}$ does not depend on $\tau$, so we may first sum over $\tau$. For fixed $y$ the function $\one_{P_E}(y,\tau)$ is $0$ for very negative $\tau$, because $s_0\le e_0$, and for large $\tau$ it is $1$ if $y\ge0$ and $0$ otherwise. So
+\[
+\sum_\tau(\Delta_{M_0}\one_{P_E})(y,\tau)=[\,y\ge0\,],\qquad\text{and therefore}\qquad \sum_\tau\Phi(y,\tau)=[\,y=0\,],
+\]
+because $\Delta_i$ takes the difference in one coordinate. This is the point where a single shape is left. The operators $\Delta_M$ with $M\neq M_0$ only multiply the final sum by $\prod_{M\ne M_0}(1-\zeta^{d_M})^{e}\neq0$, by the same calculation as in \eqref{eq:delta}. Dividing by this factor gives $\zeta^{n_0}$.
+\end{proof}
+
+\subsection{The numbers}\label{sec:numbers}
+
+We compute the ingredients modulo $m$, since only this matters for powers of $\zeta$. Let $\mu$ be the number of rows with $t_i=3$, so that $\kappa+\mu=k=m-1$. Let $J_i=1+\sum_{j<i}(t_j-1)$. This is the number of stretched bars above the $i$-th gapped row.
+
+\emph{The base shape.} At $y=0$ all the left end points $s_i,a_i,z_i$ are in the same column, so the $\kappa+1$ single bars have $\tau+1$ cells, the $2\kappa$ outer bars have one cell, and the $\mu$ middle bars have $\tau-3$ cells. Hence
+\[
+n_0=3\kappa+1-3\mu\equiv-2-6\mu\pmod m .
+\]
+
+\emph{The slacks in the standing part.} In each case we move the part of the tree that lies beyond the edge.
+\begin{itemize}
+\item $a_i\le z_i$: $a_i$ moves left and one bar grows, so $\eta=1$.
+\item $z_i+2\le w_i$: $w_i$ moves right and the middle bar shrinks, so $\eta=-1$.
+\item $s_{i-1}\le z_i$: everything above the edge moves left, and all $J_i$ stretched bars above the $i$-th gapped row grow, so $\eta=J_i$.
+\item $s_i\le z_i$: everything above the edge moves right, including the $i$-th gapped row, and all stretched bars down to that row shrink, so $\eta=-J_i$ if $t_i=2$ and $\eta=-(J_i+1)$ if $t_i=3$.
+\end{itemize}
+The moving part gives the same numbers again. (Moving the other side of an edge, or moving $\tau$ as well, changes $\eta$ only by a multiple of $m$.) All these numbers lie between $-k$ and $k$ and are not $0$, so $\zeta^\eta\ne1$.
+
+\emph{The signs.} It remains to add up $c_E$ over all $E$ that contain the outer contacts. Let $O$ be the set of outer contacts and let $\overline O$ be the set of all other pairs. Inserting the definition of $c_E$ and carrying out the sum over the pairs in $\overline O$ first, we get
+\[
+\sum_{E\supseteq O}c_E=\sum_{F\subseteq O}(-1)^{|O\setminus F|}f(F\cup\overline O).
+\]
+Every single bar separates what is above it from what is below it, so both sides are products over the gapped rows. Consider one gapped row and the single bars above and below it.
+\begin{itemize}
+\item If $t_i=2$, there are four outer contacts and no others. All four connect the row to both single bars, and so do any three, while two contacts cannot join four bars. The sum is $1-4=-3$.
+\item If $t_i=3$, the middle bar joins the two single bars. The shape is connected if and only if each outer bar keeps at least one of its two contacts. Each outer bar contributes $1-2=-1$, and the product is $+1$.
+\end{itemize}
+
+\emph{Putting it together.} For $1\le j\le k$ we have $(1-\zeta^j)(1-\zeta^{-j})=1/\sigma_j$ and $1-\zeta^{-j}=-\zeta^{-j}(1-\zeta^j)$, and thus
+\[
+(1-\zeta^j)^{-2}=-\zeta^{-j}\sigma_j,\qquad(1-\zeta^{-j})^{-2}=-\zeta^{j}\sigma_j .
+\]
+A row with $t_i=2$ contributes the factor
+\[
+-3\cdot(1-\zeta)^{-2}(1-\zeta^{J_i})^{-2}(1-\zeta^{-J_i})^{-2}=3\,\zeta^{-1}\sigma_1\,\sigma_{J_i}^2 ,
+\]
+and a row with $t_i=3$ contributes
+\[
+(1-\zeta)^{-2}(1-\zeta^{-1})^{-2}(1-\zeta^{J_i})^{-2}(1-\zeta^{-J_i-1})^{-2}=\zeta\,\sigma_1^2\,\sigma_{J_i}\sigma_{J_i+1}.
+\]
+Together with $\zeta^{n_0}=\zeta^{-2-6\mu}$, the exponent of $\zeta$ is $-2-6\mu-(\kappa-\mu)+\mu=-2-4\mu-\kappa\equiv-1-3\mu\pmod m$, and the exponent of $\sigma_1$ is $(\kappa-\mu)+2\mu=k$. So the shape $b$ contributes
+\begin{equation}\label{eq:shape}
+\zeta^{-1}\sigma_1^{\,k}\prod_{i:\,t_i=2}3\sigma_{J_i}^2\prod_{i:\,t_i=3}\zeta^{-3}\sigma_{J_i}\sigma_{J_i+1}
+\end{equation}
+to $\sum_Ec_E\lim_{x\to\zeta}(1-x^m)S_E[1]$.
+
+Now add this up over all alternating shapes with $k$ gaps. Let $R_k$ be the sum of the products in \eqref{eq:shape}. Look at the last gapped row. If it has two bars, then $J_\kappa=k$ and the rows above have $k-1$ gaps. If it has three bars, then $J_\kappa=k-1$ and the rows above have $k-2$ gaps. So
+\[
+R_k=3\sigma_k^2R_{k-1}+\zeta^{-3}\sigma_{k-1}\sigma_kR_{k-2},
+\]
+which is the recursion in the theorem. With the factor $2$ from \eqref{eq:two} and the factor $T(\zeta)^2$ from \eqref{eq:both}, this proves the formula for the limit in \eqref{eq:strength}.
+
+\subsection{The strength is never zero}
+
+By Lemma~\ref{lem:D}, $T(\zeta)=\zeta(1-\zeta)^3/D(\zeta)$ is finite, and it is not $0$. The $\sigma_j$ are positive. It remains to show that $R_k\ne0$. Put $w=\zeta^{-3}$, so $|w|=1$.
+
+\emph{Case $w\ne-1$.} Taking complex conjugates if necessary, let $w=e^{i\theta}$ with $0\le\theta<\pi$. We claim that $R_j\ne0$ and that $R_j/R_{j-1}$ has an argument between $0$ and $\theta$, for $1\le j\le k$. For $j=1$ the quotient is $3\sigma_1^2>0$. If the claim holds for $j-1$, then
+\[
+\frac{R_j}{R_{j-1}}=3\sigma_j^2+\sigma_{j-1}\sigma_j\cdot\frac{w}{R_{j-1}/R_{j-2}} .
+\]
+The last fraction has an argument between $0$ and $\theta$. Adding a positive number to it cannot give $0$ and keeps the argument in this range, since $\theta<\pi$.
+
+\emph{Case $w=-1$.} Then $\zeta^3=-1$, so $m=2$ or $m=6$. For $m=2$ we have $R_1=3\sigma_1^2\ne0$. For $m=6$ we have $(\sigma_1,\dots,\sigma_5)=(1,\frac13,\frac14,\frac13,1)$, and the recursion gives $R_1,\dots,R_5=3,\ \frac23,\ -\frac18,\ -\frac7{72},\ -\frac14$. So $R_5\ne0$.
+
+This completes the proof of Theorem~\ref{thm:pole}. \qed
+
+\plain{The values $R_j$ are built by adding arrows in the plane. The arrows never point in exactly opposite directions, so they cannot cancel. The only exceptions are $m=2$ and $m=6$, and those are checked by direct calculation.}
+
+\section{Proof of Theorem~\ref{thm:notdf}}\label{sec:dfinite}
+
+A power series $G(x,y)$ is D-finite if all its partial derivatives together span a finite-dimensional vector space over the field $\C(x,y)$ \cite{Lipshitz}. Then the derivatives with respect to $y$ alone are linearly dependent. After clearing denominators, this means
+\begin{equation}\label{eq:ode}
+\sum_{j=0}^{r}Q_j(x,y)\,\frac{\partial^jG}{\partial y^j}=0
+\end{equation}
+with polynomials $Q_j\in\C[x,y]$ that are not all zero. We show that $G=\sum_kL_ky^k$ satisfies no such equation.
+
+Suppose that it does, and write $Q_j=\sum_aq_{j,a}(x)y^a$. The coefficient of $y^N$ in \eqref{eq:ode} is
+\[
+\sum_{j,a}q_{j,a}(x)\,(N-a+j)(N-a+j-1)\cdots(N-a+1)\,L_{N-a+j}(x)=0 .
+\]
+Let $S$ be the largest value of $j-a$ among the pairs with $q_{j,a}\neq0$, and put $k=N+S$. For all large $k$ this reads
+\begin{equation}\label{eq:rec}
+A_0(x,k)\,L_k(x)+A_1(x,k)\,L_{k-1}(x)+\dots+A_t(x,k)\,L_{k-t}(x)=0,
+\end{equation}
+where $t$ is fixed, the $A_i$ are polynomials, and $A_0(x,k)=\sum_{j-a=S}q_{j,a}(x)\,k(k-1)\cdots(k-j+1)$. The polynomials $k(k-1)\cdots(k-j+1)$ for different $j$ are linearly independent, so $A_0$ is not the zero polynomial. Let $d$ be its degree in $x$. For all but finitely many $k$, the polynomial $A_0(x,k)$ in $x$ is not zero, so it has at most $d$ roots.
+
+Now let $k+1$ be a large prime number, and let $\zeta$ be a primitive $(k+1)$-st root of unity. Multiply \eqref{eq:rec} by $(1-x^{k+1})^3$ and let $x\to\zeta$. By Theorem~\ref{thm:pole}, the terms with $L_{k-1},\dots,L_{k-t}$ tend to $0$ and the first term tends to $A_0(\zeta,k)$ times a number that is not $0$. Hence $A_0(\zeta,k)=0$. There are $k$ such $\zeta$, so $k\le d$. This is false for large $k$. \qed
+
+\begin{remark}\label{rem:isotropic}
+Theorem~\ref{thm:notdf} does \emph{not} say that the generating function $G(x,1)$ of all polyominoes is not D-finite. That question is open. A series in two variables can lose its bad behaviour when one variable is fixed. Rechnitzer \cite[Section 4]{Rech2} gives the example
+\[
+F(x,y)=\sum_{n\ge1}\frac{y^n}{(1-x^n)(1-x^{n+1})},\qquad F(x,x)=\frac{x}{(1-x)^2},
+\]
+where $F$ is not D-finite in $y$ but $F(x,x)$ is rational.
+\end{remark}
+
+\section{Using cut and shift elsewhere}\label{sec:elsewhere}
+
+Theorem~\ref{thm:cutshift} and Lemma~\ref{lem:one} apply to any family of objects with the following properties.
+
+\begin{enumerate}
+\item An object is given by finitely many integer coordinates, and the rules are inequalities between two coordinates each.
+\item The size changes by a fixed amount when a group of coordinates moves together.
+\item Conditions that are not inequalities, such as being connected, depend only on which of finitely many inequalities hold. Then inclusion and exclusion as in \eqref{eq:incl} reduces them to the first property.
+\end{enumerate}
+
+To use it, list the cuts, find the largest record $d$, and see for which objects it is attained. The $d$-th roots of unity are then the natural candidates for new poles. If the inequalities inside each part of the winning cut form a tree, the calculation of Proposition~\ref{prop:single} gives the strength of the pole as an explicit product. If the largest record grows without bound as some second parameter grows, and the strengths do not cancel, then an argument like the one in Section~\ref{sec:dfinite} can show that the two-variable generating function is not D-finite.
+
+Natural candidates are polyominoes on the triangular and hexagonal lattices, polyominoes counted by gaps and holes, and polyominoes counted by gaps and perimeter. We have not worked these out.
+
+\begin{remark}
+In the language of Section~\ref{sec:pc}, the method works wherever a family of shapes has a local equality that can be repeated for ever. The word \emph{record} for the number $d_M$ is taken from there: it is what has to be recorded when a shape is exchanged for its shifted copy.
+\end{remark}
+
+\section{What has been checked by computer}\label{sec:lean}
+
+The main results have been formalized in Lean~4 \cite{Lean4} with the library Mathlib \cite{Mathlib}. The formal proof has about $9000$ lines, contains no unproved assumptions (no \texttt{sorry}), and uses only the three standard axioms of Lean. It is distributed with this paper. Table~\ref{tab:lean} lists the main statements. In all of them, a polyomino is defined as a non-empty finite set of cells of $\Z\times\Z$ that is connected through shared edges, counted up to translation, and the number of gaps is the number of bars minus the number of rows.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lll}
+\toprule
+Statement & Lean theorem & File\\
+\midrule
+Theorem~\ref{thm:fixed}(a), $L_k$ is rational & \texttt{theorem2\_rational} & \texttt{Polyomino.lean}\\
+Theorem~\ref{thm:fixed}(a), only orders up to $k+1$ & \texttt{Lk\_orders} & \texttt{NotDFinite.lean}\\
+Theorem~\ref{thm:pole}, pole of order exactly $3$ & \texttt{Lk\_pole} & \texttt{Nonzero.lean}\\
+Theorem~\ref{thm:pole}, the limit \eqref{eq:strength} & \texttt{Lk\_strength} & \texttt{Pole.lean}\\
+Theorem~\ref{thm:notdf}, not D-finite in $y$ & \texttt{not\_dfinite} & \texttt{NotDFinite.lean}\\
+Lemma~\ref{lem:stack}, $L_0=x(1-x)^3/D$ & \texttt{Lk\_zero} & \texttt{ZeroGap.lean}\\
+Table~\ref{tab:counts}, $k=0$ and $n\le10$ & \texttt{A001169} & \texttt{ZeroGap.lean}\\
+Table~\ref{tab:counts}, $k\le1$ and $n\le5$, by listing all shapes & \texttt{brute\_force\_5} & \texttt{Small.lean}\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Statements about actual polyominoes that have been checked in Lean.}
+\label{tab:lean}
+\end{table}
+
+The formal proofs follow the same ideas as the text, but they are not a line-by-line translation. In particular, Lean proves that $L_k$ is rational by a different argument, with a column-by-column automaton for the segments, and it organizes the calculation of Section~\ref{sec:pole} differently.
+
+The following have \emph{not} been checked in Lean:
+\begin{itemize}
+\item Theorem~\ref{thm:fixed}(b), the order of the pole at $\rho$ and the asymptotic formula;
+\item the counting argument in Section~\ref{sec:onegap} that leads to \eqref{eq:L1} (the summation that follows it has been checked);
+\item the formulas for $L_2$ and $L_3$ in the appendix;
+\item the standard fact that a D-finite series in two variables satisfies an equation of the form \eqref{eq:ode}.
+\end{itemize}
+
+Independently of Lean, a program listed all polyominoes with up to $20$ cells and sorted them by gaps. The formulas for $L_0,\dots,L_3$ agree with these counts. The limit in \eqref{eq:strength} agrees with the exact formulas for $L_1$, $L_2$ and $L_3$ to $15$ digits.
+
+\section{Open questions}
+
+\begin{enumerate}
+\item Is the generating function $G(x,1)$ of all polyominoes D-finite? As explained in Remark~\ref{rem:isotropic}, our result does not decide this.
+\item What are the exact exponents of the factors $1-x^m$ with $m\le k$ in the denominator of $L_k$? Theorem~\ref{thm:pole} settles only $m=k+1$. In lowest terms, the exponent of the $m$-th cyclotomic polynomial is as follows.
+\begin{center}\small
+\begin{tabular}{c|cccc}
+$k$&$m=1$&$m=2$&$m=3$&$m=4$\\\hline
+1&3&3&&\\2&9&6&3&\\3&15&9&5&3
+\end{tabular}
+\end{center}
+\item How do the constants $c_k$ behave as $k$ grows? For each fixed $k$ the growth rate is $\lambda\approx3.2056$, but all polyominoes together grow like about $4.06^n$. How many gaps does a typical large polyomino have?
+\end{enumerate}
+
+\section*{Use of artificial intelligence}
+
+Claude, a large language model made by Anthropic, was used throughout this work.
+
+The framework of Section~\ref{sec:pc}, the guiding ideas and the direction of the research are the author's. Three of these ideas led directly to this paper: the observation behind the bridge rule of Remark~\ref{rem:bridge}; the idea of building complicated shapes from simple ones by production rules, which became the gap grammar; and the question whether the resulting generating function is D-finite.
+
+Claude proposed counting by the number of gaps, gave the bridge rule its exact form, and worked out the gap grammar, the cut-and-shift method, the theorems and their proofs. It also wrote the programs and the Lean formalization, searched the literature, and drafted the text and the figures. What has been checked by computer is described in Section~\ref{sec:lean}. The author takes responsibility for the content of the paper.
+
+\appendix
+\section{Two and three gaps}
+
+The gap grammar can be carried out by a computer with exact integers. For two and three gaps this gives the following rational functions, both in lowest terms. They were computed by an exact program and have not been checked in Lean.
+\input{appendix-formulas}
+
+\begin{thebibliography}{99}
+\bibitem{BRS} G.~Barequet, G.~Rote and M.~Shalah, $\lambda>4$: An improved lower bound on the growth constant of polyominoes, \emph{Communications of the ACM} \textbf{59} (2016), no.~7, 88--95.
+\bibitem{BMR02} M.~Bousquet-M\'elou and A.~Rechnitzer, Lattice animals and heaps of dimers, \emph{Discrete Mathematics} \textbf{258} (2002), 235--274.
+\bibitem{Brion} M.~Brion, Points entiers dans les poly\`edres convexes, \emph{Annales scientifiques de l'\'Ecole Normale Sup\'erieure} (4) \textbf{21} (1988), 653--663.
+\bibitem{EGRW} I.~G.~Enting, A.~J.~Guttmann, L.~B.~Richmond and N.~C.~Wormald, Enumeration of almost-convex polygons on the square lattice, \emph{Random Structures \& Algorithms} \textbf{3} (1992), 445--461.
+\bibitem{FG1} S.~Fereti\'c and A.~J.~Guttmann, Two generalizations of column-convex polygons, \emph{Journal of Physics A: Mathematical and Theoretical} \textbf{42} (2009), 485003.
+\bibitem{FG2} S.~Fereti\'c and A.~J.~Guttmann, Polyominoes with nearly convex columns: An undirected model, \emph{Glasnik Matemati\v{c}ki} \textbf{45} (2010), 325--346. \href{https://arxiv.org/abs/0910.4791}{arXiv:0910.4791}.
+\bibitem{Guttmann} A.~J.~Guttmann, Indicators of solvability for lattice models, \emph{Discrete Mathematics} \textbf{217} (2000), 167--189.
+\bibitem{GuttmannEnting} A.~J.~Guttmann and I.~G.~Enting, Solvability of some statistical mechanical systems, \emph{Physical Review Letters} \textbf{76} (1996), 344--347.
+\bibitem{Hickerson} D.~Hickerson, Counting horizontally convex polyominoes, \emph{Journal of Integer Sequences} \textbf{2} (1999), Article 99.1.8.
+\bibitem{Jensen} I.~Jensen, Counting polyominoes: A parallel implementation for cluster computing, in \emph{Computational Science -- ICCS 2003}, Lecture Notes in Computer Science 2659, Springer, 2003, 203--212.
+\bibitem{Klarner65} D.~A.~Klarner, Some results concerning polyominoes, \emph{Fibonacci Quarterly} \textbf{3} (1965), 9--20.
+\bibitem{Klarner67} D.~A.~Klarner, Cell growth problems, \emph{Canadian Journal of Mathematics} \textbf{19} (1967), 851--863.
+\bibitem{Lipshitz} L.~Lipshitz, D-finite power series, \emph{Journal of Algebra} \textbf{122} (1989), 353--373.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, ACM, 2020, 367--381.
+\bibitem{Lean4} L.~de Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+\bibitem{OEIS} OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, \url{https://oeis.org}, sequences \href{https://oeis.org/A001168}{A001168} and \href{https://oeis.org/A001169}{A001169}.
+\bibitem{Rech1} A.~Rechnitzer, Haruspicy and anisotropic generating functions, \emph{Advances in Applied Mathematics} \textbf{30} (2003), 228--257.
+\bibitem{Rech2} A.~Rechnitzer, Haruspicy 2: The anisotropic generating function of self-avoiding polygons is not D-finite, \emph{Journal of Combinatorial Theory, Series A} \textbf{113} (2006), 520--546. \href{https://arxiv.org/abs/math/0406450}{arXiv:math/0406450}.
+\bibitem{Rech3} A.~Rechnitzer, Haruspicy 3: The anisotropic generating function of directed bond-animals is not D-finite, \emph{Journal of Combinatorial Theory, Series A} \textbf{113} (2006), 1031--1049. \href{https://arxiv.org/abs/math/0408054}{arXiv:math/0408054}.
+\bibitem{Scarrica} V.~M.~Scarrica, A partition-based generating function for row-convex polyominoes, preprint, 2026. \href{https://arxiv.org/abs/2605.03203}{arXiv:2605.03203}.
+\bibitem{Stanley80} R.~P.~Stanley, Differentiably finite power series, \emph{European Journal of Combinatorics} \textbf{1} (1980), 175--188.
+\bibitem{Stanley} R.~P.~Stanley, \emph{Enumerative Combinatorics, Volume 1}, 2nd ed., Cambridge University Press, 2012.
+\bibitem{Temperley} H.~N.~V.~Temperley, Combinatorial problems suggested by the statistical mechanics of domains and of rubber-like molecules, \emph{Physical Review} \textbf{103} (1956), 1--16.
+\end{thebibliography}
+
+\end{document}
