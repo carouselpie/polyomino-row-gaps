@@ -39,3 +39,4 @@ import Gaps.ComplexVal
 import Gaps.NotDFinite
 import Gaps.ZeroGap
 import Gaps.Small
+import Gaps.Smallest

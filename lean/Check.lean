@@ -41,3 +41,9 @@ open Gaps
 #print axioms brute_force_5
 #check @A001169
 #check @brute_force_5
+-- Which sizes and gap numbers occur together (Proposition 2.5)
+#print axioms gaps_bound
+#print axioms exists_iff
+#print axioms smallest_size
+#check @exists_iff
+#check @smallest_size

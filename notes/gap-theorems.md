@@ -334,6 +334,10 @@ This is a description, not part of the proof. The words in bold are from the aut
 
 These formulas were first found by fitting the grammar counts. The exact computation confirms them.
 
+## Sizes and gaps. Proved, and checked in Lean (`Smallest.lean`).
+
+A polyomino with n cells and k gaps exists exactly when n ≥ k + 1 + ⌈2√(2k)⌉. The proof is Proposition 2.5 of the paper.
+
 ## Open
 
 - The exact exponents of the root-of-unity factors for general k. Theorem 3 settles the last one in each row: order k + 1 has exponent 3, and higher orders do not occur. Data for k = 1, 2, 3 in irreducible factors:

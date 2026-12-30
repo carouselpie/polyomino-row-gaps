@@ -13,6 +13,7 @@ A row of a polyomino with *b* separate bars has *b* − 1 gaps. The paper shows:
 - For each number of gaps *k*, the generating function is rational, and the counts grow like c·nᵏ·3.2056ⁿ.
 - Each *k* brings new poles, of order exactly 3, at the primitive (*k* + 1)-st roots of unity.
 - So no D-finite formula, and no rational or algebraic one, can cover every *k* at once. This is proved impossible, not just unknown.
+- A polyomino with *n* cells and *k* gaps exists exactly when *n* ≥ *k* + 1 + ⌈2√(2*k*)⌉.
 
 The plain count of all polyominoes, without tracking gaps, is a different question and is still open.
 
@@ -49,6 +50,7 @@ lake env lean Check.lean
 | New pole of order exactly 3 | `Lk_pole` | `Nonzero.lean` |
 | Exact strength of that pole | `Lk_strength` | `Pole.lean` |
 | Not D-finite in y | `not_dfinite` | `NotDFinite.lean` |
+| Which sizes can have *k* gaps | `exists_iff`, `smallest_size` | `Smallest.lean` |
 
 **Not checked in Lean:** the growth rate c·nᵏ·3.2056ⁿ, the counting argument behind the one-gap formula, and the exact formulas for two and three gaps. Section 10 of the paper has the full list.
 

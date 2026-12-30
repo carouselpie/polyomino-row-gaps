@@ -40,14 +40,14 @@
 \title[Every gap brings a new pole]{Every gap brings a new pole:\\ why polyominoes counted by row gaps\\ have no D-finite generating function}
 \author{Seth Marshall}
 \dedicatory{\normalfont\small\href{mailto:carouselpie@gmail.com}{\texttt{carouselpie@gmail.com}}}
-\date{December 30, 2026 (version 2)}
+\date{December 30, 2026 (version 3)}
 \subjclass[2020]{Primary 05B50; Secondary 05A15, 05A16}
 \keywords{polyominoes, Polyomino Combinatorics, row-convex, generating functions, D-finite, lattice animals, formal proof}
 
 \begin{document}
 
 \begin{abstract}
-We prove that no D-finite formula, and so no rational or algebraic one, can count polyominoes by their cells and their row gaps. A row of a polyomino may split into several separate bars, and a row with $b$ bars has $b-1$ gaps. For each fixed number $k$ of gaps there is an exact formula: the generating function $L_k(x)$ is rational, and the number of polyominoes with $n$ cells grows like $c_k\,n^k\lambda^n$, where $\lambda\approx3.2056$ is the growth constant of row-convex polyominoes. But every $k$ brings something new. We show that $L_k$ has a pole of order exactly three at every primitive $(k+1)$-st root of unity, where no $L_j$ with $j<k$ has a pole, and we compute its exact strength. The two-variable generating function $\sum_kL_k(x)y^k$ therefore has too many singularities to satisfy any linear differential equation in $y$ with polynomial coefficients. The proofs rest on two tools that may be useful elsewhere: a \emph{gap grammar}, which cuts a polyomino into simple stacks and finitely many kinds of core, and a \emph{cut-and-shift} method, which reads the poles of a generating function, and their strength, from the ways a shape can be pulled apart. The rationality of $L_k$, the new poles and the impossibility result have been checked in the proof assistant Lean~4.
+We prove that no D-finite formula, and so no rational or algebraic one, can count polyominoes by their cells and their row gaps. A row of a polyomino may split into several separate bars, and a row with $b$ bars has $b-1$ gaps. For each fixed number $k$ of gaps there is an exact formula: the generating function $L_k(x)$ is rational, and the number of polyominoes with $n$ cells grows like $c_k\,n^k\lambda^n$, where $\lambda\approx3.2056$ is the growth constant of row-convex polyominoes. But every $k$ brings something new. We show that $L_k$ has a pole of order exactly three at every primitive $(k+1)$-st root of unity, where no $L_j$ with $j<k$ has a pole, and we compute its exact strength. The two-variable generating function $\sum_kL_k(x)y^k$ therefore has too many singularities to satisfy any linear differential equation in $y$ with polynomial coefficients. We also determine exactly which numbers of gaps occur among the polyominoes with $n$ cells. The proofs rest on two tools that may be useful elsewhere: a \emph{gap grammar}, which cuts a polyomino into simple stacks and finitely many kinds of core, and a \emph{cut-and-shift} method, which reads the poles of a generating function, and their strength, from the ways a shape can be pulled apart. The rationality of $L_k$, the new poles, the impossibility result and the statement about sizes have been checked in the proof assistant Lean~4.
 \end{abstract}
 
 \maketitle
@@ -111,6 +111,8 @@ all&1&2&6&19&63&216&760&2725&9910&36446&135268&505861\\
 \caption{Polyominoes with $n$ cells and $k$ gaps. The first row is sequence A001169 and the last is A001168 in \cite{OEIS}. We did not find the rows $k=1,2,3$ there in December 2026.}
 \label{tab:counts}
 \end{table}
+
+The empty places in Table~\ref{tab:counts} follow an exact rule: a polyomino with $k$ gaps needs at least $k+1+\lceil2\sqrt{2k}\,\rceil$ cells, and every size from there on occurs. This is Proposition~\ref{prop:smallest}. It tells us which of the $L_k$ are needed for a given size. For example, $L_0,\dots,L_3$ account for all polyominoes with at most $10$ cells.
 
 \subsection{Results}
 
@@ -239,6 +241,42 @@ Since $b\ge1$, this determines the coefficients of the power series $\Psi_{a,c}$
 
 \plain{However tall a stack is, the rest of the shape notices only the lengths of its two end bars, and only to first order. All stacks together cost one factor $1/D$. This is where the growth rate $3.2056$ comes from.}
 
+\subsection*{How many cells do $k$ gaps need?}
+
+\begin{proposition}[Sizes and gaps]\label{prop:smallest}
+Let $n\ge1$ and $k\ge0$. There is a polyomino with $n$ cells and $k$ gaps if and only if
+\[
+n\;\ge\;k+1+\bigl\lceil 2\sqrt{2k}\,\bigr\rceil .
+\]
+\end{proposition}
+
+For $k=0,1,2,\dots,10$ the smallest sizes are $1,5,7,9,11,13,14,16,17,19,20$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.42]
+\begin{scope}\bars{cellblue}{3}{0/4}\bars{cellblue}{2}{0/0}\bars{cellblue}{1}{0/0}\bars{cellblue}{0}{0/0}
+\bars{cellorange}{2}{2/2,4/4}\bars{cellorange}{1}{2/2,4/4}\bars{cellorange}{0}{2/2,4/4}\node at (2.5,-0.9) {\small $k=6$, $n=14$};\end{scope}
+\begin{scope}[xshift=9cm]\bars{cellblue}{3}{0/4}\bars{cellblue}{2}{0/0}\bars{cellblue}{1}{0/0}\bars{cellblue}{0}{0/0}
+\bars{cellorange}{2}{2/2,4/4}\bars{cellorange}{1}{2/2,4/4}\bars{cellorange}{0}{2/2}\node at (2.5,-0.9) {\small $k=5$, $n=13$};\end{scope}
+\end{tikzpicture}
+\caption{Combs. Each orange cell adds one cell and one gap. Both combs are as small as possible.}
+\label{fig:comb}
+\end{figure}
+
+\begin{proof}
+Take a polyomino with $n$ cells and $k$ gaps that occupies $R$ rows and $W$ columns. By Lemma~\ref{lem:cross}, applied to rows and to columns, these are consecutive. We count the pairs of neighbouring cells in two ways. The polyomino has $R+k$ bars, and every cell that does not begin a bar has a left neighbour, so there are $n-(R+k)$ horizontal pairs. In the same way there are at most $n-W$ vertical pairs. Since the polyomino is connected, there are at least $n-1$ pairs in all. Hence
+\begin{equation}\label{eq:box}
+n\ge k+R+W-1 .
+\end{equation}
+
+Now put $m=\lfloor (W-1)/2\rfloor$. We claim that $k\le(R-1)\,m$. Number the columns $1,\dots,W$ and group them from the right into the $m$ pairs $\{W-1,W\},\{W-3,W-2\},\dots$, which cover the columns $3,\dots,W$. The number of gaps in a row is the number of its bars other than the first, and such a bar begins in one of the columns $3,\dots,W$. Two bars of a row cannot begin in the same pair, because the cell to the left of the beginning of a bar is empty. So a row has at most one gap for each pair. Moreover, for each pair $\{c,c+1\}$ there is a row that contains the cells in columns $c-1$ and $c$, by Lemma~\ref{lem:cross} for columns. In that row no bar begins in column $c$ or $c+1$. So each pair accounts for at most $R-1$ gaps, which proves the claim.
+
+With \eqref{eq:box} we get $8k\le 8(R-1)m\le(R-1+2m)^2\le(R+W-2)^2\le(n-k-1)^2$. Since $n-k-1$ is an integer and is not negative, this is the stated inequality.
+
+Conversely, let $s=n-k-1\ge0$ and $8k\le s^2$. Put $m=\lfloor (s+1)/4\rfloor$ and $h=s-2m$. Checking the four cases of $s$ modulo $4$ shows that $hm=\lfloor s^2/8\rfloor\ge k$. Take a row of $2m+1$ cells, and hang a tooth of $h$ cells below its first cell. Below every second cell after that there is room for another tooth of $h$ cells, $m$ teeth in all. Fill these teeth from the top, one after the other, with $k$ cells altogether (Figure~\ref{fig:comb}). Each of these $k$ cells is a bar of its own and adds one gap. So this polyomino has $k$ gaps and $2m+1+h+k=n$ cells.
+\end{proof}
+
 \section{A worked example: one gap}\label{sec:onegap}
 
 A polyomino with one gap has exactly one row with two bars. Let them have lengths $a$ and $b$, with a gap of width $g$ between them. The rows above form a stack or are missing, and so do the rows below.
@@ -259,6 +297,15 @@ By Lemma~\ref{lem:stack}, $H_g=x^g(P+Qg)$ for two rational functions $P$ and $Q$
 L_1(x)=\frac{x^5\,(2+3x^3-4x^4+x^5+2x^6-7x^7+4x^8+x^9)}{(1-x^2)^3\,D(x)^2}.
 \end{equation}
 Theorem~\ref{thm:pole} can be seen here directly. The new pole is at $\zeta=-1$, the primitive second root of unity, and it has order $3$. Formula \eqref{eq:strength} predicts its strength. We have $\sigma_1=\frac14$, $R_1=\frac3{16}$ and $T(-1)=-\frac8{17}$, so the limit should be $2\cdot\frac{64}{289}\cdot(-1)\cdot\frac14\cdot\frac3{16}=-\frac{6}{289}$. From \eqref{eq:L1} we get $-\frac{6}{17^2}$, since the bracket equals $6$ at $x=-1$.
+
+Formula \eqref{eq:L1} can also be used directly. Multiplying out its denominator gives a rule that computes each count from the twelve before it. For $n\ge15$,
+\[
+\begin{aligned}
+\ell_{1,n}={}&10\,\ell_{1,n-1}-36\,\ell_{1,n-2}+48\,\ell_{1,n-3}+25\,\ell_{1,n-4}-148\,\ell_{1,n-5}+135\,\ell_{1,n-6}\\
+&+56\,\ell_{1,n-7}-180\,\ell_{1,n-8}+90\,\ell_{1,n-9}+41\,\ell_{1,n-10}-56\,\ell_{1,n-11}+16\,\ell_{1,n-12}.
+\end{aligned}
+\]
+The double pole at $\rho$ gives the estimate $\ell_{1,n}\approx(0.026184\,n-0.152962)\,\lambda^n$. For $n=20$ the exact count is $4\,865\,752\,993$, and with more digits of the three constants the estimate gives $4\,865\,752\,863$.
 
 \section{Tool 1: the gap grammar}\label{sec:grammar}
 
@@ -722,7 +769,7 @@ In the language of Section~\ref{sec:pc}, the method works wherever a family of s
 
 \section{What has been checked by computer}\label{sec:lean}
 
-The main results have been formalized in Lean~4 \cite{Lean4} with the library Mathlib \cite{Mathlib}. The formal proof has about $9000$ lines, contains no unproved assumptions (no \texttt{sorry}), and uses only the three standard axioms of Lean. The proof and the programs are at \url{https://github.com/carouselpie/polyomino-row-gaps}. Table~\ref{tab:lean} lists the main statements. In all of them, a polyomino is defined as a non-empty finite set of cells of $\Z\times\Z$ that is connected through shared edges, counted up to translation, and the number of gaps is the number of bars minus the number of rows.
+The main results have been formalized in Lean~4 \cite{Lean4} with the library Mathlib \cite{Mathlib}. The formal proof has about $9500$ lines, contains no unproved assumptions (no \texttt{sorry}), and uses only the three standard axioms of Lean. The proof and the programs are at \url{https://github.com/carouselpie/polyomino-row-gaps}. Table~\ref{tab:lean} lists the main statements. In all of them, a polyomino is defined as a non-empty finite set of cells of $\Z\times\Z$ that is connected through shared edges, counted up to translation, and the number of gaps is the number of bars minus the number of rows.
 
 \begin{table}[ht]
 \centering\small
@@ -735,6 +782,7 @@ Theorem~\ref{thm:fixed}(a), only orders up to $k+1$ & \texttt{Lk\_orders} & \tex
 Theorem~\ref{thm:pole}, pole of order exactly $3$ & \texttt{Lk\_pole} & \texttt{Nonzero.lean}\\
 Theorem~\ref{thm:pole}, the limit \eqref{eq:strength} & \texttt{Lk\_strength} & \texttt{Pole.lean}\\
 Theorem~\ref{thm:notdf}, not D-finite in $y$ & \texttt{not\_dfinite} & \texttt{NotDFinite.lean}\\
+Proposition~\ref{prop:smallest}, sizes and gaps & \texttt{exists\_iff}, \texttt{smallest\_size} & \texttt{Smallest.lean}\\
 Lemma~\ref{lem:stack}, $L_0=x(1-x)^3/D$ & \texttt{Lk\_zero} & \texttt{ZeroGap.lean}\\
 Table~\ref{tab:counts}, $k=0$ and $n\le10$ & \texttt{A001169} & \texttt{ZeroGap.lean}\\
 Table~\ref{tab:counts}, $k\le1$ and $n\le5$, by listing all shapes & \texttt{brute\_force\_5} & \texttt{Small.lean}\\
@@ -755,7 +803,7 @@ The following have \emph{not} been checked in Lean:
 \item the standard fact that a D-finite series in two variables satisfies an equation of the form \eqref{eq:ode}.
 \end{itemize}
 
-Independently of Lean, a program listed all polyominoes with up to $20$ cells and sorted them by gaps. The formulas for $L_0,\dots,L_3$ agree with these counts. The limit in \eqref{eq:strength} agrees with the exact formulas for $L_1$, $L_2$ and $L_3$ to $15$ digits.
+Independently of Lean, a program listed all polyominoes with up to $20$ cells and sorted them by gaps. The formulas for $L_0,\dots,L_3$ and Proposition~\ref{prop:smallest} agree with these counts. The limit in \eqref{eq:strength} agrees with the exact formulas for $L_1$, $L_2$ and $L_3$ to $15$ digits.
 
 \section{Open questions}
 
@@ -775,9 +823,9 @@ $k$&$m=1$&$m=2$&$m=3$&$m=4$\\\hline
 
 Claude, a large language model made by Anthropic, was used throughout this work.
 
-The framework of Section~\ref{sec:pc}, the guiding ideas and the direction of the research are the author's. Three of these ideas led directly to this paper: the observation behind the bridge rule of Remark~\ref{rem:bridge}; the idea of building complicated shapes from simple ones by production rules, which became the gap grammar; and the question whether the resulting generating function is D-finite.
+The framework of Section~\ref{sec:pc}, the guiding ideas and the direction of the research are the author's. Three of these ideas led directly to this paper: the observation behind the bridge rule of Remark~\ref{rem:bridge}; the idea of building complicated shapes from simple ones by production rules, which became the gap grammar; and the question whether the resulting generating function is D-finite. Proposition~\ref{prop:smallest} answers another question of the author's: which numbers of gaps are possible for a given size.
 
-Claude proposed counting by the number of gaps, gave the bridge rule its exact form, and worked out the gap grammar, the cut-and-shift method, the theorems and their proofs. It also wrote the programs and the Lean formalization, searched the literature, and drafted the text and the figures. What has been checked by computer is described in Section~\ref{sec:lean}. The author takes responsibility for the content of the paper.
+Claude proposed counting by the number of gaps, gave the bridge rule its exact form, and worked out the gap grammar, the cut-and-shift method, the statements of the results and their proofs, including Proposition~\ref{prop:smallest}. It also wrote the programs and the Lean formalization, searched the literature, and drafted the text and the figures. What has been checked by computer is described in Section~\ref{sec:lean}. The author takes responsibility for the content of the paper.
 
 \appendix
 \section{Two and three gaps}
