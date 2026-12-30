@@ -4,7 +4,9 @@ Paper, formal proofs and programs for
 
 > Seth Marshall, *Every gap brings a new pole: why polyominoes counted by row gaps have no D-finite generating function* (2026).
 
-Read the paper: [`paper/row-gaps.pdf`](paper/row-gaps.pdf)
+Read the paper: [`paper/row-gaps.pdf`](paper/row-gaps.pdf), or on Zenodo: [doi.org/10.5281/zenodo.25785614](https://doi.org/10.5281/zenodo.25785614)
+
+This is a preprint. It has not been peer reviewed.
 
 A row of a polyomino with *b* separate bars has *b* − 1 gaps. The paper shows:
 
@@ -62,6 +64,21 @@ python exact_gf.py 3
 ```
 
 This computes the exact formula for 1, 2 or 3 gaps and compares it with the counts in `out20.txt`. `poly.c` is the program that made those counts (`gcc -O3 -DN=20 poly.c`).
+
+## How to cite
+
+> Seth Marshall, *Every gap brings a new pole: why polyominoes counted by row gaps have no D-finite generating function*, preprint, 2026. https://doi.org/10.5281/zenodo.25785614
+
+```bibtex
+@misc{Marshall2026,
+  author = {Marshall, Seth},
+  title  = {Every gap brings a new pole: why polyominoes counted by row gaps have no {D}-finite generating function},
+  year   = {2026},
+  note   = {Preprint},
+  doi    = {10.5281/zenodo.25785614},
+  url    = {https://doi.org/10.5281/zenodo.25785614}
+}
+```
 
 ## Use of AI
 
