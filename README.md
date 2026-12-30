@@ -4,7 +4,7 @@ Paper, formal proofs and programs for
 
 > Seth Marshall, *Every gap brings a new pole: why polyominoes counted by row gaps have no D-finite generating function* (2026).
 
-Read the paper: [`paper/row-gaps.pdf`](paper/row-gaps.pdf), or on Zenodo: [doi.org/10.5281/zenodo.25785614](https://doi.org/10.5281/zenodo.25785614)
+Read the paper: [`paper/row-gaps.pdf`](paper/row-gaps.pdf), or on Zenodo: [doi.org/10.5281/zenodo.25785613](https://doi.org/10.5281/zenodo.25785613)
 
 This is a preprint. It has not been peer reviewed.
 
@@ -67,7 +67,7 @@ This computes the exact formula for 1, 2 or 3 gaps and compares it with the coun
 
 ## How to cite
 
-> Seth Marshall, *Every gap brings a new pole: why polyominoes counted by row gaps have no D-finite generating function*, preprint, 2026. https://doi.org/10.5281/zenodo.25785614
+> Seth Marshall, *Every gap brings a new pole: why polyominoes counted by row gaps have no D-finite generating function*, preprint, 2026. https://doi.org/10.5281/zenodo.25785613
 
 ```bibtex
 @misc{Marshall2026,
@@ -75,8 +75,8 @@ This computes the exact formula for 1, 2 or 3 gaps and compares it with the coun
   title  = {Every gap brings a new pole: why polyominoes counted by row gaps have no {D}-finite generating function},
   year   = {2026},
   note   = {Preprint},
-  doi    = {10.5281/zenodo.25785614},
-  url    = {https://doi.org/10.5281/zenodo.25785614}
+  doi    = {10.5281/zenodo.25785613},
+  url    = {https://doi.org/10.5281/zenodo.25785613}
 }
 ```
 
